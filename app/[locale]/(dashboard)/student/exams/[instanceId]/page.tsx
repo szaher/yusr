@@ -80,11 +80,14 @@ export default async function StudentExamPage({
   const isSubmitted = submission.status === "SUBMITTED";
 
   const maxAttempts = instance.maxAttempts ?? 1;
-  const canRetake =
-    isGraded &&
+  const attemptsRemain =
     allSubmissions[0]?.attemptNumber < maxAttempts &&
     withinWindow &&
     instance.status !== "COMPLETED";
+  const canRetake = isGraded && attemptsRemain;
+  // Correct answers are shown only once no further attempt is possible, so a
+  // graded attempt cannot be used as an answer key for a retake (F-05).
+  const revealAnswers = isGraded && !attemptsRemain;
 
   const timerEndTime =
     instance.timeLimitMinutes && submission.startedAt
@@ -148,7 +151,9 @@ export default async function StudentExamPage({
                 <CardHeader>
                   <CardTitle className="text-base">
                     Q{idx + 1}. {q.text}
-                    {isGraded && answer?.score !== null && answer?.score !== undefined && (
+                    {/* An auto-graded score would reveal whether the chosen option is correct. */}
+                    {(revealAnswers || (isGraded && q.type !== "MULTIPLE_CHOICE" && q.type !== "TRUE_FALSE")) &&
+                      answer?.score !== null && answer?.score !== undefined && (
                       <span className="ms-2 text-sm font-normal text-muted-foreground">
                         ({answer.score}/{q.points})
                       </span>
@@ -169,10 +174,10 @@ export default async function StudentExamPage({
                             className="h-4 w-4"
                           />
                           <span className="text-sm">{opt.label}</span>
-                          {isGraded && opt.isCorrect && (
+                          {revealAnswers && opt.isCorrect && (
                             <Badge className="bg-green-100 text-green-800 text-xs">{t("correct")}</Badge>
                           )}
-                          {isGraded && answer?.answer === String(optIdx) && !opt.isCorrect && (
+                          {revealAnswers && answer?.answer === String(optIdx) && !opt.isCorrect && (
                             <Badge className="bg-red-100 text-red-800 text-xs">{t("incorrect")}</Badge>
                           )}
                         </label>
