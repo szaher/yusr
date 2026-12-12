@@ -196,7 +196,10 @@ export async function seedFullDemo(prisma: PrismaClient) {
   // -----------------------------------------------------------------------
   const studentRole = await prisma.role.findUniqueOrThrow({ where: { name: "student" } });
   const moderatorRole = await prisma.role.findUniqueOrThrow({ where: { name: "moderator" } });
-  const adminUser = await prisma.user.findUniqueOrThrow({ where: { email: "admin@yusr.academy" } });
+  const adminUser = await prisma.user.findFirstOrThrow({
+    where: { role: { name: "admin" } },
+    orderBy: { createdAt: "asc" },
+  });
   const supportUser = await prisma.user.findFirst({ where: { email: "support@yusr.academy" } });
 
   // Moderator 3

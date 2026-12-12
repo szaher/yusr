@@ -145,6 +145,24 @@ gather_details() {
     AUTH_SECRET=$(openssl rand -base64 32)
     print_info "Generated AUTH_SECRET"
 
+    # ---- First administrator (no built-in default credentials) ----
+    print_info "First Administrator Account"
+    read -p "Admin email [admin@${DOMAIN}]: " ADMIN_EMAIL
+    ADMIN_EMAIL=${ADMIN_EMAIL:-"admin@${DOMAIN}"}
+    while true; do
+        read -sp "Admin password (min 12 characters, empty to auto-generate): " ADMIN_PASSWORD
+        echo ""
+        if [[ -z "$ADMIN_PASSWORD" ]]; then
+            ADMIN_PASSWORD=$(openssl rand -base64 32 | tr -dc 'a-zA-Z0-9' | head -c 20)
+            ADMIN_PASSWORD_GENERATED=true
+            print_info "Generated admin password"
+            break
+        elif [[ ${#ADMIN_PASSWORD} -ge 12 ]]; then
+            break
+        fi
+        print_warning "The password must be at least 12 characters long"
+    done
+
     # ---- VAPID keys ----
     print_info "Push Notification Configuration"
     echo ""
@@ -257,6 +275,11 @@ DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}
 AUTH_SECRET=${AUTH_SECRET}
 AUTH_URL=https://${DOMAIN}
 AUTH_TRUST_HOST=true
+
+# First administrator. Used only while no admin account exists.
+# Remove ADMIN_PASSWORD from this file after the first sign-in.
+ADMIN_EMAIL=${ADMIN_EMAIL}
+ADMIN_PASSWORD=${ADMIN_PASSWORD}
 
 # Push Notifications (VAPID)
 VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY}
@@ -680,7 +703,8 @@ show_completion() {
     echo ""
 
     echo -e "${BLUE}Next Steps:${NC}"
-    echo "  1. Visit your application and sign in"
+    echo "  1. Visit your application and sign in as ${ADMIN_EMAIL}"
+    echo "     then remove ADMIN_PASSWORD from ${INSTALL_DIR}/.env"
     echo "  2. Set up a cron job for automatic backups:"
     echo "     0 3 * * * ${INSTALL_DIR}/backup.sh >> /var/log/yusr-backup.log 2>&1"
     if [[ -z "$VAPID_PUBLIC_KEY" ]]; then
@@ -692,6 +716,10 @@ show_completion() {
 
     print_warning "IMPORTANT: Save these credentials in a secure location!"
     echo -e "  Database Password: ${YELLOW}${DB_PASSWORD}${NC}"
+    echo -e "  Admin email:       ${YELLOW}${ADMIN_EMAIL}${NC}"
+    if [[ "$ADMIN_PASSWORD_GENERATED" = true ]]; then
+        echo -e "  Admin password:    ${YELLOW}${ADMIN_PASSWORD}${NC}"
+    fi
     echo -e "  AUTH_SECRET:       ${YELLOW}${AUTH_SECRET:0:20}...${NC}"
     echo ""
     echo -e "${GREEN}Thank you for installing Yusr!${NC}"

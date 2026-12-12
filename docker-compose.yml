@@ -26,6 +26,9 @@ services:
       DATABASE_URL: "postgresql://yusr:yusr@db:5432/yusr"
       AUTH_SECRET: "yusr-docker-local-secret-change-in-real-production"
       AUTH_TRUST_HOST: "true"
+      # First administrator, created only while no admin exists (min 12 chars).
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     depends_on:
       db:
         condition: service_healthy

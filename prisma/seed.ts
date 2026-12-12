@@ -14,6 +14,32 @@ const adapter = new PrismaPg({
 });
 const prisma = new PrismaClient({ adapter });
 
+// Passwords published in older docs and used by the demo dataset.
+const KNOWN_DEMO_PASSWORDS = ["admin123456", "demo123456"];
+
+/**
+ * Demo accounts have a published password, so they are opt-in and refused in
+ * production unless explicitly allowed for a throwaway demo instance.
+ *
+ * SEED_DEMO_DATA=basic  -> demo users, levels and groups (used by E2E tests)
+ * SEED_DEMO_DATA=true   -> the above plus the full demo dataset
+ */
+type DemoLevel = "none" | "basic" | "full";
+
+function demoDataLevel(): DemoLevel {
+  const value = process.env.SEED_DEMO_DATA;
+  if (value !== "true" && value !== "basic") return "none";
+  if (
+    process.env.NODE_ENV === "production" &&
+    process.env.ALLOW_DEMO_DATA_IN_PRODUCTION !== "true"
+  ) {
+    throw new Error(
+      "SEED_DEMO_DATA is refused in production: demo accounts use a published password. Set ALLOW_DEMO_DATA_IN_PRODUCTION=true only for a disposable demo instance."
+    );
+  }
+  return value === "true" ? "full" : "basic";
+}
+
 async function seedRoles() {
   const roles = [
     { name: "admin", nameAr: "مدير النظام", description: "Full system access" },
@@ -163,30 +189,57 @@ async function seedSystemSettings() {
   console.log(`Seeded ${settings.length} system settings`);
 }
 
+/**
+ * Creates the first administrator from ADMIN_EMAIL / ADMIN_PASSWORD.
+ *
+ * Runs only while no admin account exists, so it never changes an existing
+ * administrator. No default credentials are built in: without both variables
+ * the seed creates no account and prints how to bootstrap one.
+ */
 async function seedAdminUser() {
   const adminRole = await prisma.role.findUnique({ where: { name: "admin" } });
   if (!adminRole) throw new Error("Admin role not found");
 
-  const existing = await prisma.user.findUnique({
-    where: { email: "admin@yusr.academy" },
+  const existingAdmin = await prisma.user.findFirst({
+    where: { roleId: adminRole.id },
+    select: { id: true },
   });
-
-  if (!existing) {
-    await prisma.user.create({
-      data: {
-        email: "admin@yusr.academy",
-        passwordHash: await hashPassword("admin123456"),
-        name: "System Admin",
-        nameAr: "مدير النظام",
-        roleId: adminRole.id,
-        accountStatus: "ACTIVE",
-        locale: "ar",
-      },
-    });
-    console.log("Seeded admin user: admin@yusr.academy / admin123456");
-  } else {
-    console.log("Admin user already exists");
+  if (existingAdmin) {
+    console.log("Admin account already exists; bootstrap skipped");
+    return;
   }
+
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD;
+  if (!email || !password) {
+    console.warn(
+      "No admin account exists. Set ADMIN_EMAIL and ADMIN_PASSWORD and restart to create the first administrator."
+    );
+    return;
+  }
+
+  const minLength = process.env.NODE_ENV === "production" ? 12 : 8;
+  if (password.length < minLength) {
+    throw new Error(
+      `ADMIN_PASSWORD must be at least ${minLength} characters long`
+    );
+  }
+  if (KNOWN_DEMO_PASSWORDS.includes(password)) {
+    throw new Error("ADMIN_PASSWORD must not be a published demo password");
+  }
+
+  await prisma.user.create({
+    data: {
+      email,
+      passwordHash: await hashPassword(password),
+      name: "System Admin",
+      nameAr: "مدير النظام",
+      roleId: adminRole.id,
+      accountStatus: "ACTIVE",
+      locale: "ar",
+    },
+  });
+  console.log("Created the first administrator from ADMIN_EMAIL");
 }
 
 async function seedQuranData() {
@@ -727,11 +780,15 @@ async function main() {
   await seedSystemSettings();
   await seedAdminUser();
   await seedQuranData();
-  await seedDemoData();
   await seedBadges();
   await seedPlanTemplates();
 
-  if (process.env.SEED_DEMO_DATA === "true") {
+  const demoLevel = demoDataLevel();
+  if (demoLevel !== "none") {
+    console.log(`\nSEED_DEMO_DATA (${demoLevel}): seeding demo accounts`);
+    await seedDemoData();
+  }
+  if (demoLevel === "full") {
     const { seedFullDemo } = await import("./demo-seed.js");
     await seedFullDemo(prisma);
   }

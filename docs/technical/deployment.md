@@ -114,20 +114,42 @@ ENTRYPOINT ["./docker-entrypoint.sh"]
 #!/bin/sh
 set -e
 
-echo "Running database migrations..."
-npx prisma migrate deploy
+echo "Applying migrations..."
+./scripts/db-migrate.sh
 
-echo "Seeding database..."
-npx prisma db seed || echo "Seed skipped or failed (non-fatal)"
+echo "Seeding reference data..."
+npx prisma db seed
 
-echo "Starting Next.js server..."
+echo "Starting app..."
 exec node server.js
 ```
 
 **What it does**:
-1. Runs Prisma migrations (non-destructive, production-safe)
-2. Seeds database (idempotent upserts, safe to run multiple times)
-3. Starts Next.js server
+1. `scripts/db-migrate.sh` runs `prisma migrate deploy`. It never uses `db push` or `--accept-data-loss`.
+2. Seeds reference data (roles, permissions, settings, Quran data) with idempotent upserts. It creates the first administrator from `ADMIN_EMAIL` / `ADMIN_PASSWORD` only while no admin exists. It never creates accounts with built-in passwords.
+3. Starts the Next.js server. A failed migration or seed stops the container instead of starting on an unknown schema.
+
+### Upgrading from a db push install
+
+Releases before the migration baseline created the schema with `prisma db push`. On first start, `scripts/db-migrate.sh` detects such a database (application tables exist, no `_prisma_migrations` table):
+
+- If the live schema matches `prisma/schema.prisma` exactly, it records `0_init` as applied and continues. No table is changed.
+- If it differs, it prints the difference and exits **without changing anything**. To recover:
+  1. Back up: `./backup.sh` (or `pg_dump`).
+  2. Review the SQL that would align the schema: `npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script`.
+  3. If, and only if, the SQL drops nothing you need, apply it with `npx prisma db execute --stdin < reviewed.sql`, then start the container again.
+
+  Never use `--accept-data-loss` on a database that holds student records.
+
+Upgrade from a pre-baseline version to this release first, before going to any later release.
+
+### Existing installs with the old default accounts
+
+Older releases created `admin@yusr.academy` with a published password, plus demo accounts (`moderator@`, `moderator2@`, `student@`, `student2@`, `student3@`, `pending@`, `support@yusr.academy`). This release creates none of them, and it **does not delete or change existing accounts**. Operators should:
+
+1. Sign in as the administrator and change its password immediately.
+2. Run `npx tsx scripts/report-default-accounts.ts` inside the app container. It is read-only and lists accounts that still accept a published password.
+3. Deactivate or reset those accounts from **Admin → Users**, after checking that none is used by a real person.
 
 ---
 
@@ -250,6 +272,10 @@ npx prisma migrate deploy
 2. Does NOT generate Prisma Client (assumes already generated during build)
 3. Safe to run multiple times (idempotent)
 
+### Creating a migration
+
+After changing `prisma/schema.prisma`, run `pnpm db:migrate --name <change>` against a development database and commit the generated folder under `prisma/migrations/`. Review the SQL for drops or renames before merging.
+
 ### Database Push (Development Only)
 
 For rapid prototyping without migration files:
@@ -275,10 +301,8 @@ Includes:
 - Tajweed categories (6)
 - System settings (6)
 - Attendance alert config (1 global default)
-- Admin user (admin@yusr.academy / admin123456)
+- First administrator from `ADMIN_EMAIL` / `ADMIN_PASSWORD` (only when no admin exists; the password must be at least 12 characters in production)
 - Quran data (114 surahs, 6236 ayahs, juz/hizb/quarter boundaries)
-- Demo users (7: admin, moderators, students, support, pending student)
-- Demo organization (2 levels, 2 classes, 2 groups)
 - Badge definitions (22)
 - Memorization plan templates (2)
 
@@ -293,7 +317,7 @@ pnpm db:seed
 
 **File**: `prisma/demo-seed.ts`
 
-**Opt-in**: Set `SEED_DEMO_DATA=true` in `.env`
+**Opt-in**: `SEED_DEMO_DATA=basic` seeds demo users (published password `demo123456`), levels, classes and groups; `SEED_DEMO_DATA=true` adds the full dataset below. Both are refused when `NODE_ENV=production` unless `ALLOW_DEMO_DATA_IN_PRODUCTION=true` is set for a disposable demo instance.
 
 Includes:
 - Full demo sessions with attendance and grades

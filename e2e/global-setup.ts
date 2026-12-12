@@ -16,8 +16,8 @@ export default async function globalSetup(_config: FullConfig) {
 
   const rootDir = path.resolve(__dirname, "..");
 
-  // Reset and sync the test database schema
-  execSync("npx prisma db push --force-reset", {
+  // Reset the disposable test database and apply the versioned migrations
+  execSync("npx prisma migrate reset --force", {
     cwd: rootDir,
     stdio: "inherit",
     env: {
@@ -27,13 +27,16 @@ export default async function globalSetup(_config: FullConfig) {
     },
   });
 
-  // Seed the test database
+  // Seed the test database: E2E-only admin plus the basic demo accounts
   execSync("npx prisma db seed", {
     cwd: rootDir,
     stdio: "inherit",
     env: {
       ...process.env,
       DATABASE_URL: TEST_DATABASE_URL,
+      ADMIN_EMAIL: "admin@yusr.academy",
+      ADMIN_PASSWORD: "admin123456",
+      SEED_DEMO_DATA: "basic",
       PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION: "yes",
     },
   });
