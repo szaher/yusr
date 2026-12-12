@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { getModeratorStudents } from "@/server/services/organization";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -22,7 +22,7 @@ export default async function ModeratorStudentsPage({
   const { locale } = await params;
   const { search } = await searchParamsPromise;
   setRequestLocale(locale);
-  const session = await requireApprovedUser();
+  const session = await requireRole(["moderator", "admin"]);
 
   const t = await getTranslations("moderator.students");
 

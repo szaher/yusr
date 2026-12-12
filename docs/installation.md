@@ -12,12 +12,12 @@ The fastest way to get started:
 ```bash
 git clone https://github.com/szaher/yusr.git
 cd yusr
-docker-compose up -d
+ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='choose-a-long-password' docker-compose up -d
 ```
 
 The app will be available at `http://localhost:3000`.
 
-Default admin credentials: `admin@yusr.academy` / `admin123456`
+There are no default credentials. On first start the container creates one administrator from `ADMIN_EMAIL` and `ADMIN_PASSWORD` (at least 12 characters). Once an admin exists, these variables are ignored. For production servers, use `installer/install.sh`, which prompts for them.
 
 ### Production Docker
 
@@ -57,9 +57,11 @@ cp .env.example .env
 
 ```bash
 pnpm prisma generate
-pnpm prisma db push
-pnpm prisma db seed
+pnpm prisma migrate deploy
+ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='choose-a-long-password' pnpm prisma db seed
 ```
+
+For a local demo with sample accounts (password `demo123456`, never in production), add `SEED_DEMO_DATA=basic` (users and groups) or `SEED_DEMO_DATA=true` (full dataset) to the seed command.
 
 ### 5. Run
 

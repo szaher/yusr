@@ -1,0 +1,517 @@
+
+ RUN  v4.1.6 <repo>
+
+ ❯ server/permissions/__tests__/check.test.ts (4 tests | 4 failed) 4ms
+     × returns true when role has the permission 2ms
+     × returns false when role lacks the permission and no override 0ms
+     × override granted=true overrides role denial 0ms
+     × override granted=false overrides role permission 0ms
+ ❯ e2e/admin/organization.spec.ts (0 test)
+ ❯ e2e/auth/register.spec.ts (0 test)
+ ❯ e2e/student/dashboard.spec.ts (0 test)
+ ❯ e2e/admin/dashboard.spec.ts (0 test)
+ ❯ e2e/student/tickets.spec.ts (0 test)
+ ❯ e2e/landing.spec.ts (0 test)
+ ❯ e2e/admin/enrollment.spec.ts (0 test)
+ ❯ e2e/auth/reset-password.spec.ts (0 test)
+ ❯ e2e/admin/users.spec.ts (0 test)
+ ❯ e2e/auth/login.spec.ts (0 test)
+ ❯ e2e/student/leave-requests.spec.ts (0 test)
+ ❯ e2e/student/assignments.spec.ts (0 test)
+ ❯ e2e/student/sessions.spec.ts (0 test)
+ ❯ e2e/admin/feature-flags.spec.ts (0 test)
+ ❯ e2e/security/access-control.spec.ts (0 test)
+ ❯ e2e/i18n.spec.ts (0 test)
+ ❯ e2e/guards.spec.ts (0 test)
+ ❯ e2e/moderator/students.spec.ts (0 test)
+ ❯ e2e/moderator/attendance.spec.ts (0 test)
+ ❯ e2e/moderator/sessions.spec.ts (0 test)
+ ❯ e2e/moderator/dashboard.spec.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 21 ⎯⎯⎯⎯⎯⎯
+
+ FAIL  e2e/guards.spec.ts [ e2e/guards.spec.ts ]
+Error: Playwright Test did not expect test.use() to be called here.
+Most common reasons include:
+- You are calling test.use() in a configuration file.
+- You are calling test.use() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+ ❯ _TestTypeImpl._currentSuite node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2221:13
+ ❯ _TestTypeImpl._use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2382:24
+ ❯ Function.use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:1111:12
+ ❯ e2e/guards.spec.ts:4:6
+      2|
+      3| // These tests require unauthenticated state
+      4| test.use({ storageState: { cookies: [], origins: [] } });
+       |      ^
+      5|
+      6| test.describe("Route protection", () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/25]⎯
+
+ FAIL  e2e/i18n.spec.ts [ e2e/i18n.spec.ts ]
+Error: Playwright Test did not expect test.use() to be called here.
+Most common reasons include:
+- You are calling test.use() in a configuration file.
+- You are calling test.use() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+ ❯ _TestTypeImpl._currentSuite node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2221:13
+ ❯ _TestTypeImpl._use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2382:24
+ ❯ Function.use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:1111:12
+ ❯ e2e/i18n.spec.ts:4:6
+      2|
+      3| // Public pages — clear any default admin session
+      4| test.use({ storageState: { cookies: [], origins: [] } });
+       |      ^
+      5|
+      6| test.describe("i18n and RTL/LTR", () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/25]⎯
+
+ FAIL  e2e/landing.spec.ts [ e2e/landing.spec.ts ]
+Error: Playwright Test did not expect test.use() to be called here.
+Most common reasons include:
+- You are calling test.use() in a configuration file.
+- You are calling test.use() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+ ❯ _TestTypeImpl._currentSuite node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2221:13
+ ❯ _TestTypeImpl._use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2382:24
+ ❯ Function.use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:1111:12
+ ❯ e2e/landing.spec.ts:4:6
+      2|
+      3| // Public pages — clear any default admin session
+      4| test.use({ storageState: { cookies: [], origins: [] } });
+       |      ^
+      5|
+      6| test.describe("Landing page", () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/25]⎯
+
+ FAIL  e2e/auth/login.spec.ts [ e2e/auth/login.spec.ts ]
+Error: Playwright Test did not expect test.use() to be called here.
+Most common reasons include:
+- You are calling test.use() in a configuration file.
+- You are calling test.use() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+ ❯ _TestTypeImpl._currentSuite node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2221:13
+ ❯ _TestTypeImpl._use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2382:24
+ ❯ Function.use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:1111:12
+ ❯ e2e/auth/login.spec.ts:4:6
+      2|
+      3| // Auth pages need unauthenticated state — clear the default admin ses…
+      4| test.use({ storageState: { cookies: [], origins: [] } });
+       |      ^
+      5|
+      6| test.describe("Login flow", () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/25]⎯
+
+ FAIL  e2e/auth/register.spec.ts [ e2e/auth/register.spec.ts ]
+Error: Playwright Test did not expect test.use() to be called here.
+Most common reasons include:
+- You are calling test.use() in a configuration file.
+- You are calling test.use() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+ ❯ _TestTypeImpl._currentSuite node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2221:13
+ ❯ _TestTypeImpl._use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2382:24
+ ❯ Function.use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:1111:12
+ ❯ e2e/auth/register.spec.ts:4:6
+      2|
+      3| // Auth pages need unauthenticated state — clear the default admin ses…
+      4| test.use({ storageState: { cookies: [], origins: [] } });
+       |      ^
+      5|
+      6| test.describe("Registration flow", () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/25]⎯
+
+ FAIL  e2e/auth/reset-password.spec.ts [ e2e/auth/reset-password.spec.ts ]
+Error: Playwright Test did not expect test.use() to be called here.
+Most common reasons include:
+- You are calling test.use() in a configuration file.
+- You are calling test.use() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+ ❯ _TestTypeImpl._currentSuite node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2221:13
+ ❯ _TestTypeImpl._use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2382:24
+ ❯ Function.use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:1111:12
+ ❯ e2e/auth/reset-password.spec.ts:4:6
+      2|
+      3| // Auth pages need unauthenticated state — clear the default admin ses…
+      4| test.use({ storageState: { cookies: [], origins: [] } });
+       |      ^
+      5|
+      6| test.describe("Reset password flow", () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/25]⎯
+
+ FAIL  e2e/admin/dashboard.spec.ts [ e2e/admin/dashboard.spec.ts ]
+Error: Playwright Test did not expect test.describe() to be called here.
+Most common reasons include:
+- You are calling test.describe() in a configuration file.
+- You are calling test.describe() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+ ❯ _TestTypeImpl._currentSuite node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2221:13
+ ❯ _TestTypeImpl._describe node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2261:24
+ ❯ Function.describe node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:1111:12
+ ❯ e2e/admin/dashboard.spec.ts:3:6
+      1| import { test, expect } from "../fixtures";
+      2|
+      3| test.describe("Admin dashboard", () => {
+       |      ^
+      4|   test("loads with the correct title", async ({ page }) => {
+      5|     await page.goto("/ar/admin/dashboard");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/25]⎯
+
+ FAIL  e2e/admin/enrollment.spec.ts [ e2e/admin/enrollment.spec.ts ]
+Error: Playwright Test did not expect test.describe() to be called here.
+Most common reasons include:
+- You are calling test.describe() in a configuration file.
+- You are calling test.describe() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+ ❯ _TestTypeImpl._currentSuite node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2221:13
+ ❯ _TestTypeImpl._describe node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2261:24
+ ❯ Function.describe node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:1111:12
+ ❯ e2e/admin/enrollment.spec.ts:31:6
+     29| }
+     30|
+     31| test.describe("Admin Enrollment Management", () => {
+       |      ^
+     32|   test("enrollment page loads with correct title", async ({ page }) =>…
+     33|     await page.goto("/ar/admin/enrollment");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/25]⎯
+
+ FAIL  e2e/admin/feature-flags.spec.ts [ e2e/admin/feature-flags.spec.ts ]
+Error: Playwright Test did not expect test.describe() to be called here.
+Most common reasons include:
+- You are calling test.describe() in a configuration file.
+- You are calling test.describe() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+ ❯ _TestTypeImpl._currentSuite node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2221:13
+ ❯ _TestTypeImpl._describe node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2261:24
+ ❯ Function.describe node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:1111:12
+ ❯ e2e/admin/feature-flags.spec.ts:3:6
+      1| import { test, expect } from "../fixtures";
+      2|
+      3| test.describe("Feature flags management", () => {
+       |      ^
+      4|   test("feature flags page loads with title", async ({ page }) => {
+      5|     await page.goto("/ar/admin/feature-flags");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/25]⎯
+
+ FAIL  e2e/admin/organization.spec.ts [ e2e/admin/organization.spec.ts ]
+Error: Playwright Test did not expect test.describe() to be called here.
+Most common reasons include:
+- You are calling test.describe() in a configuration file.
+- You are calling test.describe() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+ ❯ _TestTypeImpl._currentSuite node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2221:13
+ ❯ _TestTypeImpl._describe node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2261:24
+ ❯ Function.serial node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:1111:12
+ ❯ e2e/admin/organization.spec.ts:3:15
+      1| import { test, expect } from "../fixtures";
+      2|
+      3| test.describe.serial("Admin organization management (levels, classes, …
+       |               ^
+      4|   let modUserId: string;
+      5|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/25]⎯
+
+ FAIL  e2e/admin/users.spec.ts [ e2e/admin/users.spec.ts ]
+Error: Playwright Test did not expect test.describe() to be called here.
+Most common reasons include:
+- You are calling test.describe() in a configuration file.
+- You are calling test.describe() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+ ❯ _TestTypeImpl._currentSuite node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2221:13
+ ❯ _TestTypeImpl._describe node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2261:24
+ ❯ Function.describe node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:1111:12
+ ❯ e2e/admin/users.spec.ts:3:6
+      1| import { test, expect } from "../fixtures";
+      2|
+      3| test.describe("Admin users management", () => {
+       |      ^
+      4|   test("users list renders with title and admin user visible", async ({
+      5|     page,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/25]⎯
+
+ FAIL  e2e/moderator/attendance.spec.ts [ e2e/moderator/attendance.spec.ts ]
+Error: Playwright Test did not expect test.use() to be called here.
+Most common reasons include:
+- You are calling test.use() in a configuration file.
+- You are calling test.use() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+ ❯ _TestTypeImpl._currentSuite node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2221:13
+ ❯ _TestTypeImpl._use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2382:24
+ ❯ Function.use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:1111:12
+ ❯ e2e/moderator/attendance.spec.ts:3:6
+      1| import { test, expect } from "../fixtures";
+      2|
+      3| test.use({ storageState: { cookies: [], origins: [] } });
+       |      ^
+      4|
+      5| test.describe("Moderator attendance", () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/25]⎯
+
+ FAIL  e2e/moderator/dashboard.spec.ts [ e2e/moderator/dashboard.spec.ts ]
+Error: Playwright Test did not expect test.use() to be called here.
+Most common reasons include:
+- You are calling test.use() in a configuration file.
+- You are calling test.use() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+ ❯ _TestTypeImpl._currentSuite node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2221:13
+ ❯ _TestTypeImpl._use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2382:24
+ ❯ Function.use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:1111:12
+ ❯ e2e/moderator/dashboard.spec.ts:3:6
+      1| import { test, expect } from "../fixtures";
+      2|
+      3| test.use({ storageState: { cookies: [], origins: [] } });
+       |      ^
+      4|
+      5| test.describe("Moderator dashboard", () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/25]⎯
+
+ FAIL  e2e/moderator/sessions.spec.ts [ e2e/moderator/sessions.spec.ts ]
+Error: Playwright Test did not expect test.use() to be called here.
+Most common reasons include:
+- You are calling test.use() in a configuration file.
+- You are calling test.use() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+ ❯ _TestTypeImpl._currentSuite node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2221:13
+ ❯ _TestTypeImpl._use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2382:24
+ ❯ Function.use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:1111:12
+ ❯ e2e/moderator/sessions.spec.ts:3:6
+      1| import { test, expect } from "../fixtures";
+      2|
+      3| test.use({ storageState: { cookies: [], origins: [] } });
+       |      ^
+      4|
+      5| test.describe("Moderator sessions", () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/25]⎯
+
+ FAIL  e2e/moderator/students.spec.ts [ e2e/moderator/students.spec.ts ]
+Error: Playwright Test did not expect test.use() to be called here.
+Most common reasons include:
+- You are calling test.use() in a configuration file.
+- You are calling test.use() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+ ❯ _TestTypeImpl._currentSuite node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2221:13
+ ❯ _TestTypeImpl._use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2382:24
+ ❯ Function.use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:1111:12
+ ❯ e2e/moderator/students.spec.ts:3:6
+      1| import { test, expect } from "../fixtures";
+      2|
+      3| test.use({ storageState: { cookies: [], origins: [] } });
+       |      ^
+      4|
+      5| test.describe("Moderator students", () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/25]⎯
+
+ FAIL  e2e/student/assignments.spec.ts [ e2e/student/assignments.spec.ts ]
+Error: Playwright Test did not expect test.use() to be called here.
+Most common reasons include:
+- You are calling test.use() in a configuration file.
+- You are calling test.use() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+ ❯ _TestTypeImpl._currentSuite node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2221:13
+ ❯ _TestTypeImpl._use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2382:24
+ ❯ Function.use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:1111:12
+ ❯ e2e/student/assignments.spec.ts:4:6
+      2| import { hashPassword } from "../fixtures";
+      3|
+      4| test.use({ storageState: { cookies: [], origins: [] } });
+       |      ^
+      5|
+      6| test.describe("Student assignments", () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/25]⎯
+
+ FAIL  e2e/student/dashboard.spec.ts [ e2e/student/dashboard.spec.ts ]
+Error: Playwright Test did not expect test.use() to be called here.
+Most common reasons include:
+- You are calling test.use() in a configuration file.
+- You are calling test.use() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+ ❯ _TestTypeImpl._currentSuite node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2221:13
+ ❯ _TestTypeImpl._use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2382:24
+ ❯ Function.use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:1111:12
+ ❯ e2e/student/dashboard.spec.ts:4:6
+      2| import { hashPassword } from "../fixtures";
+      3|
+      4| test.use({ storageState: { cookies: [], origins: [] } });
+       |      ^
+      5|
+      6| test.describe("Student dashboard", () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/25]⎯
+
+ FAIL  e2e/student/leave-requests.spec.ts [ e2e/student/leave-requests.spec.ts ]
+Error: Playwright Test did not expect test.use() to be called here.
+Most common reasons include:
+- You are calling test.use() in a configuration file.
+- You are calling test.use() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+ ❯ _TestTypeImpl._currentSuite node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2221:13
+ ❯ _TestTypeImpl._use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2382:24
+ ❯ Function.use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:1111:12
+ ❯ e2e/student/leave-requests.spec.ts:4:6
+      2| import { hashPassword } from "../fixtures";
+      3|
+      4| test.use({ storageState: { cookies: [], origins: [] } });
+       |      ^
+      5|
+      6| test.describe("Student leave requests", () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/25]⎯
+
+ FAIL  e2e/student/sessions.spec.ts [ e2e/student/sessions.spec.ts ]
+Error: Playwright Test did not expect test.use() to be called here.
+Most common reasons include:
+- You are calling test.use() in a configuration file.
+- You are calling test.use() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+ ❯ _TestTypeImpl._currentSuite node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2221:13
+ ❯ _TestTypeImpl._use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2382:24
+ ❯ Function.use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:1111:12
+ ❯ e2e/student/sessions.spec.ts:4:6
+      2| import { hashPassword } from "../fixtures";
+      3|
+      4| test.use({ storageState: { cookies: [], origins: [] } });
+       |      ^
+      5|
+      6| test.describe("Student sessions", () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/25]⎯
+
+ FAIL  e2e/student/tickets.spec.ts [ e2e/student/tickets.spec.ts ]
+Error: Playwright Test did not expect test.use() to be called here.
+Most common reasons include:
+- You are calling test.use() in a configuration file.
+- You are calling test.use() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+ ❯ _TestTypeImpl._currentSuite node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2221:13
+ ❯ _TestTypeImpl._use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2382:24
+ ❯ Function.use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:1111:12
+ ❯ e2e/student/tickets.spec.ts:4:6
+      2| import { hashPassword } from "../fixtures";
+      3|
+      4| test.use({ storageState: { cookies: [], origins: [] } });
+       |      ^
+      5|
+      6| test.describe("Student tickets", () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/25]⎯
+
+ FAIL  e2e/security/access-control.spec.ts [ e2e/security/access-control.spec.ts ]
+Error: Playwright Test did not expect test.use() to be called here.
+Most common reasons include:
+- You are calling test.use() in a configuration file.
+- You are calling test.use() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+ ❯ _TestTypeImpl._currentSuite node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2221:13
+ ❯ _TestTypeImpl._use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:2382:24
+ ❯ Function.use node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/lib/common/index.js:1111:12
+ ❯ e2e/security/access-control.spec.ts:3:6
+      1| import { test, expect } from "../fixtures";
+      2|
+      3| test.use({ storageState: { cookies: [], origins: [] } });
+       |      ^
+      4|
+      5| test.describe("Role-based access control", () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/25]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/permissions/__tests__/check.test.ts > hasPermission > returns true when role has the permission
+TypeError: Cannot read properties of undefined (reading 'permissions')
+ ❯ server/permissions/check.ts:32:36
+     30|     if (!user) return [];
+     31|
+     32|     const rolePermKeys = user.role.permissions.map(
+       |                                    ^
+     33|       (rp: any) => rp.permission.key
+     34|     );
+ ❯ Module.hasPermission server/permissions/check.ts:8:23
+ ❯ server/permissions/__tests__/check.test.ts:39:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/25]⎯
+
+ FAIL  server/permissions/__tests__/check.test.ts > hasPermission > returns false when role lacks the permission and no override
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ server/permissions/check.ts:32:48
+     30|     if (!user) return [];
+     31|
+     32|     const rolePermKeys = user.role.permissions.map(
+       |                                                ^
+     33|       (rp: any) => rp.permission.key
+     34|     );
+ ❯ Module.hasPermission server/permissions/check.ts:8:23
+ ❯ server/permissions/__tests__/check.test.ts:53:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/25]⎯
+
+ FAIL  server/permissions/__tests__/check.test.ts > hasPermission > override granted=true overrides role denial
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ server/permissions/check.ts:32:48
+     30|     if (!user) return [];
+     31|
+     32|     const rolePermKeys = user.role.permissions.map(
+       |                                                ^
+     33|       (rp: any) => rp.permission.key
+     34|     );
+ ❯ Module.hasPermission server/permissions/check.ts:8:23
+ ❯ server/permissions/__tests__/check.test.ts:69:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/25]⎯
+
+ FAIL  server/permissions/__tests__/check.test.ts > hasPermission > override granted=false overrides role permission
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ server/permissions/check.ts:32:48
+     30|     if (!user) return [];
+     31|
+     32|     const rolePermKeys = user.role.permissions.map(
+       |                                                ^
+     33|       (rp: any) => rp.permission.key
+     34|     );
+ ❯ Module.hasPermission server/permissions/check.ts:8:23
+ ❯ server/permissions/__tests__/check.test.ts:88:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/25]⎯
+
+
+ Test Files  22 failed (22)
+      Tests  4 failed (4)
+   Start at  14:55:09
+   Duration  1.21s (transform 364ms, setup 0ms, import 57ms, tests 4ms, environment 1ms)
+

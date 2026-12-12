@@ -1,5 +1,6 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { moderatesGroup } from "@/server/permissions/ownership";
+import { requireRole } from "@/server/auth/session";
 import { requirePermission } from "@/server/permissions";
 import { PERMISSIONS } from "@/lib/constants/permissions";
 import { getSubmissionForGrading } from "@/server/services/exam";
@@ -28,7 +29,7 @@ export default async function ModeratorGradingPage({
 }) {
   const { locale, instanceId, submissionId } = await params;
   setRequestLocale(locale);
-  await requireApprovedUser();
+  const session = await requireRole(["moderator", "admin"]);
   await requirePermission(PERMISSIONS.EXAMS_GRADE);
 
   const enabled = await isFeatureEnabled("exams");
@@ -37,7 +38,13 @@ export default async function ModeratorGradingPage({
   const t = await getTranslations("exams");
 
   const submission = await getSubmissionForGrading(submissionId);
-  if (!submission) notFound();
+  if (
+    !submission ||
+    submission.instanceId !== instanceId ||
+    !(await moderatesGroup(session.user, submission.instance.groupId))
+  ) {
+    notFound();
+  }
 
   const allQuestions = submission.instance.template.questions;
   const questionOrder = submission.questionOrder as string[] | null;

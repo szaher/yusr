@@ -1,4 +1,4 @@
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getStudentSessions } from "@/server/services/session";
 import { getStudentEligibility } from "@/server/services/assignment";
@@ -34,7 +34,7 @@ export default async function StudentSessionsPage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const session = await requireApprovedUser();
+  const session = await requireRole(["student"]);
   const t = await getTranslations("sessions");
 
   const [sessionStudents, eligibility] = await Promise.all([
@@ -98,7 +98,7 @@ export default async function StudentSessionsPage({
                           </p>
                         </div>
                         <Badge className={STATUS_COLORS[ss.session.status]}>
-                          {t(STATUS_KEYS[ss.session.status] as any)}
+                          {t(STATUS_KEYS[ss.session.status])}
                         </Badge>
                       </div>
                     </CardHeader>
@@ -150,7 +150,7 @@ export default async function StudentSessionsPage({
                         <div className="flex gap-2">
                           {ss.recitationResult && ss.recitationResult !== "NOT_GRADED" && (
                             <Badge className={RESULT_COLORS[ss.recitationResult]}>
-                              {t(RESULT_KEYS[ss.recitationResult] as any)}
+                              {t(RESULT_KEYS[ss.recitationResult])}
                             </Badge>
                           )}
                           {ss.numericGrade !== null && (

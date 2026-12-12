@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { getAdminAssignments } from "@/server/services/assignment";
 import {
   getAllGroups,
@@ -39,7 +39,7 @@ export default async function AdminAssignmentsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  await requireApprovedUser();
+  await requireRole(["admin"]);
 
   const t = await getTranslations("assignments");
   const [assignments, groups, classes, levels, surahs] = await Promise.all([

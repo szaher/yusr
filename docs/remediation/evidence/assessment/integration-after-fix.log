@@ -1,0 +1,13 @@
+ ✓ tests/integration/exam-grading.test.ts > F-02 recitation grading > grades an attempt with an unanswered RECITATION question 153ms
+ ✓ tests/integration/exam-grading.test.ts > F-05 attempt limit > rejects a second submission when maxAttempts=1 and keeps one row 29ms
+ ✓ tests/integration/exam-grading.test.ts > F-05 attempt limit > allows a retake only through createRetakeSubmission and within maxAttempts 48ms
+ ✓ tests/integration/exam-grading.test.ts > F-06 pool scoring > 2-of-4 pool answered fully correctly scores 100% and passes 36ms
+ ✓ tests/integration/exam-grading.test.ts > F-06 pool scoring > ignores answers to pool questions that were not drawn 22ms
+ ✓ tests/integration/exam-grading.test.ts > F-08 score bounds > rejects a score above the question's points and leaves the attempt SUBMITTED 20ms
+ ✓ tests/integration/exam-grading.test.ts > F-07 timer > starts the timer when the questions are first shown 13ms
+ ✓ tests/integration/exam-grading.test.ts > F-07 timer > rejects a save after the time limit and finalises the attempt for grading 18ms
+ ✓ tests/integration/exam-grading.test.ts > F-07 timer > finalises an abandoned expired attempt when it is next accessed 17ms
+ ✓ tests/integration/audio-access.test.ts > canAccessAudio > allows the student, their moderator and admins; denies other users 140ms
+ ✓ tests/integration/audio-access.test.ts > canAccessAudio > denies everyone but the uploader and admins for an unreferenced file 9ms
+ Test Files  2 passed (2)
+      Tests  11 passed (11)

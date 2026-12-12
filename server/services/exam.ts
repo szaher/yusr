@@ -1,6 +1,7 @@
 import { db } from "@/server/db/client";
 import { createAuditLog } from "./audit-log";
 import { createNotification, createBulkNotifications } from "./notification";
+import { computeResult, servedQuestions, validateGrades } from "./exam-scoring";
 import type {
   CreateTemplateInput,
   UpdateTemplateInput,
@@ -9,6 +10,7 @@ import type {
   ChangeInstanceStatusInput,
   GradeSubmissionInput,
 } from "@/lib/validations/exam";
+import type { Prisma } from "@/prisma/generated/prisma/client";
 
 function shuffleArray<T>(array: T[]): T[] {
   const result = [...array];
@@ -325,16 +327,15 @@ export async function changeInstanceStatus(input: ChangeInstanceStatusInput, act
 }
 
 export async function customizeInstance(instanceId: string, customizations: string, actorId: string) {
-  let parsed;
+  let parsed: Prisma.InputJsonValue;
   try {
-    parsed = JSON.parse(customizations);
+    parsed = JSON.parse(customizations) as Prisma.InputJsonValue;
   } catch {
     throw new Error("Invalid JSON format for customizations");
   }
   const instance = await db.examInstance.update({
     where: { id: instanceId },
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-    data: { customizations: parsed as any },
+    data: { customizations: parsed },
   });
 
   await createAuditLog({
@@ -374,6 +375,12 @@ export async function getModeratorInstances(userId: string, filter?: "active" | 
 }
 
 export async function getInstanceDetail(instanceId: string) {
+  const timing = await db.examInstance.findUnique({
+    where: { id: instanceId },
+    select: { id: true, timeLimitMinutes: true, endDate: true },
+  });
+  if (timing) await finalizeExpiredAttempts(timing);
+
   return db.examInstance.findUnique({
     where: { id: instanceId },
     include: {
@@ -432,6 +439,55 @@ export async function getAllInstances(filter?: "active" | "all") {
 
 // ── Submissions ──
 
+// Grace period for network latency on the client's auto-submit.
+const SUBMIT_GRACE_MS = 30_000;
+
+/**
+ * Server-side expiry (F-07). An IN_PROGRESS attempt whose time limit or exam
+ * window has passed is finalised as SUBMITTED with the answers saved so far,
+ * so it can be graded instead of staying open forever. Never touches graded
+ * or already submitted attempts.
+ */
+async function finalizeExpiredAttempts(
+  instance: { id: string; timeLimitMinutes: number | null; endDate: Date },
+  studentProfileId?: string
+) {
+  const open = await db.examSubmission.findMany({
+    where: {
+      instanceId: instance.id,
+      status: "IN_PROGRESS",
+      ...(studentProfileId ? { studentId: studentProfileId } : {}),
+    },
+    select: { id: true, startedAt: true },
+  });
+  const now = Date.now();
+  for (const sub of open) {
+    const limitEnd =
+      instance.timeLimitMinutes && sub.startedAt
+        ? new Date(sub.startedAt.getTime() + instance.timeLimitMinutes * 60_000)
+        : null;
+    const deadline =
+      limitEnd && limitEnd < instance.endDate ? limitEnd : instance.endDate;
+    if (now > deadline.getTime() + SUBMIT_GRACE_MS) {
+      await db.examSubmission.updateMany({
+        where: { id: sub.id, status: "IN_PROGRESS" },
+        data: { status: "SUBMITTED", submittedAt: deadline },
+      });
+    }
+  }
+}
+
+function isAcceptingSubmissions(
+  instance: { status: string; startDate: Date; endDate: Date },
+  now = new Date()
+) {
+  return (
+    (instance.status === "PUBLISHED" || instance.status === "IN_PROGRESS") &&
+    now >= instance.startDate &&
+    now <= instance.endDate
+  );
+}
+
 async function buildQuestionOrder(
   templateId: string,
   poolConfig: unknown,
@@ -469,19 +525,35 @@ export async function getOrCreateSubmission(instanceId: string, studentProfileId
   const instance = await db.examInstance.findUniqueOrThrow({
     where: { id: instanceId },
     select: {
+      id: true,
       shuffleQuestions: true,
       poolConfig: true,
       maxAttempts: true,
       templateId: true,
+      status: true,
+      startDate: true,
+      endDate: true,
+      timeLimitMinutes: true,
     },
   });
 
-  const existingSubmissions = await db.examSubmission.findMany({
+  await finalizeExpiredAttempts(instance, studentProfileId);
+
+  const now = new Date();
+  const accepting = isAcceptingSubmissions(instance, now);
+
+  let latestAttempt = await db.examSubmission.findFirst({
     where: { instanceId, studentId: studentProfileId },
     orderBy: { attemptNumber: "desc" },
   });
 
-  const latestAttempt = existingSubmissions[0];
+  // The timer starts when the questions are first shown (F-07).
+  if (latestAttempt?.status === "NOT_STARTED" && accepting) {
+    latestAttempt = await db.examSubmission.update({
+      where: { id: latestAttempt.id },
+      data: { status: "IN_PROGRESS", startedAt: now },
+    });
+  }
 
   if (latestAttempt) {
     return db.examSubmission.findUniqueOrThrow({
@@ -509,12 +581,30 @@ export async function getOrCreateSubmission(instanceId: string, studentProfileId
 
   const questionOrder = await buildQuestionOrder(instance.templateId, instance.poolConfig, instance.shuffleQuestions);
 
-  const submission = await db.examSubmission.create({
+  try {
+    return await createFirstAttempt(instanceId, studentProfileId, questionOrder, accepting ? now : null);
+  } catch (error: unknown) {
+    // A concurrent request created attempt 1 first: return that one.
+    if ((error as { code?: string }).code === "P2002") {
+      return getOrCreateSubmission(instanceId, studentProfileId);
+    }
+    throw error;
+  }
+}
+
+function createFirstAttempt(
+  instanceId: string,
+  studentProfileId: string,
+  questionOrder: string[] | undefined,
+  startedAt: Date | null
+) {
+  return db.examSubmission.create({
     data: {
       instanceId,
       studentId: studentProfileId,
       attemptNumber: 1,
       questionOrder,
+      ...(startedAt ? { status: "IN_PROGRESS" as const, startedAt } : {}),
     },
     include: {
       answers: { include: { question: true } },
@@ -535,8 +625,6 @@ export async function getOrCreateSubmission(instanceId: string, studentProfileId
       },
     },
   });
-
-  return submission;
 }
 
 export async function createRetakeSubmission(instanceId: string, studentProfileId: string) {
@@ -646,52 +734,69 @@ export async function saveAnswers(
     throw new Error("Exam is not accepting submissions");
   }
 
-  if (instance.timeLimitMinutes) {
-    const existingSub = await db.examSubmission.findFirst({
-      where: { instanceId, studentId: studentProfileId, status: { in: ["IN_PROGRESS"] } },
-      select: { startedAt: true },
-    });
-    if (existingSub?.startedAt) {
-      const deadline = new Date(existingSub.startedAt.getTime() + instance.timeLimitMinutes * 60_000 + 30_000);
-      if (now > deadline) {
-        throw new Error("Time limit exceeded");
-      }
-    }
-  }
-
+  // Only the latest attempt can be written to. A new attempt is created only
+  // by createRetakeSubmission, which enforces maxAttempts (F-05).
   let submission = await db.examSubmission.findFirst({
-    where: { instanceId, studentId: studentProfileId, status: { in: ["NOT_STARTED", "IN_PROGRESS"] } },
+    where: { instanceId, studentId: studentProfileId },
     orderBy: { attemptNumber: "desc" },
   });
 
   if (!submission) {
-    const latestAttempt = await db.examSubmission.findFirst({
-      where: { instanceId, studentId: studentProfileId },
-      orderBy: { attemptNumber: "desc" },
-      select: { attemptNumber: true },
-    });
-    submission = await db.examSubmission.create({
-      data: {
-        instanceId,
-        studentId: studentProfileId,
-        status: "IN_PROGRESS",
-        startedAt: now,
-        attemptNumber: (latestAttempt?.attemptNumber ?? 0) + 1,
-      },
-    });
-  } else if (submission.status === "NOT_STARTED") {
-    submission = await db.examSubmission.update({
-      where: { id: submission.id },
-      data: { status: "IN_PROGRESS", startedAt: now },
-    });
+    const questionOrder = await buildQuestionOrder(
+      instance.templateId,
+      instance.poolConfig,
+      instance.shuffleQuestions
+    );
+    try {
+      submission = await db.examSubmission.create({
+        data: {
+          instanceId,
+          studentId: studentProfileId,
+          status: "IN_PROGRESS",
+          startedAt: now,
+          attemptNumber: 1,
+          questionOrder,
+        },
+      });
+    } catch (error: unknown) {
+      if ((error as { code?: string }).code !== "P2002") throw error;
+      submission = await db.examSubmission.findFirstOrThrow({
+        where: { instanceId, studentId: studentProfileId },
+        orderBy: { attemptNumber: "desc" },
+      });
+    }
   }
 
   if (submission.status === "SUBMITTED" || submission.status === "GRADED") {
     throw new Error("Exam already submitted");
   }
 
+  if (submission.status === "NOT_STARTED") {
+    submission = await db.examSubmission.update({
+      where: { id: submission.id },
+      data: { status: "IN_PROGRESS", startedAt: now },
+    });
+  }
+
+  if (instance.timeLimitMinutes && submission.startedAt) {
+    const limitEnd = new Date(
+      submission.startedAt.getTime() + instance.timeLimitMinutes * 60_000
+    );
+    if (now.getTime() > limitEnd.getTime() + SUBMIT_GRACE_MS) {
+      // Finalise with the answers saved before the deadline.
+      await db.examSubmission.updateMany({
+        where: { id: submission.id, status: "IN_PROGRESS" },
+        data: { status: "SUBMITTED", submittedAt: limitEnd },
+      });
+      throw new Error("Time limit exceeded");
+    }
+  }
+
+  // Answers count only for questions served in this attempt.
   const questionMap = new Map(
-    instance.template.questions.map((q) => [q.id, q])
+    servedQuestions(instance.template.questions, submission.questionOrder).map(
+      (q) => [q.id, q]
+    )
   );
 
   await db.$transaction(
@@ -736,10 +841,13 @@ export async function saveAnswers(
   );
 
   if (shouldSubmit) {
-    await db.examSubmission.update({
-      where: { id: submission.id },
+    const submitted = await db.examSubmission.updateMany({
+      where: { id: submission.id, status: "IN_PROGRESS" },
       data: { status: "SUBMITTED", submittedAt: now },
     });
+    if (submitted.count === 0) {
+      throw new Error("Exam already submitted");
+    }
 
     const moderatorUserId = await db.group.findUnique({
       where: { id: instance.groupId },
@@ -819,7 +927,13 @@ export async function gradeSubmission(input: GradeSubmissionInput, actorId: stri
     include: {
       instance: {
         include: {
-          template: { select: { totalPoints: true, passingScore: true, title: true } },
+          template: {
+            select: {
+              passingScore: true,
+              title: true,
+              questions: { select: { id: true, points: true } },
+            },
+          },
         },
       },
       student: { select: { userId: true } },
@@ -830,46 +944,66 @@ export async function gradeSubmission(input: GradeSubmissionInput, actorId: stri
     throw new Error("Submission is not in SUBMITTED status");
   }
 
+  const served = servedQuestions(
+    submission.instance.template.questions,
+    submission.questionOrder
+  );
+  // F-08: 0 <= score <= points, and only for questions in this attempt.
+  validateGrades(served, grades);
+
   const { percentage, passed } = await db.$transaction(async (tx) => {
     for (const grade of grades) {
-      await tx.examAnswer.update({
+      const feedback = {
+        score: grade.score,
+        moderatorNotes: grade.moderatorNotes || null,
+        recitationResult: grade.recitationResult || null,
+        tajweedNotes: grade.tajweedNotes || null,
+        fluencyNotes: grade.fluencyNotes || null,
+      };
+      // F-02: recitation and unanswered questions have no answer row yet.
+      await tx.examAnswer.upsert({
         where: {
           submissionId_questionId: {
             submissionId: input.submissionId,
             questionId: grade.questionId,
           },
         },
-        data: {
-          score: grade.score,
-          moderatorNotes: grade.moderatorNotes || null,
-          recitationResult: grade.recitationResult || null,
-          tajweedNotes: grade.tajweedNotes || null,
-          fluencyNotes: grade.fluencyNotes || null,
+        update: feedback,
+        create: {
+          submissionId: input.submissionId,
+          questionId: grade.questionId,
+          answer: null,
+          ...feedback,
         },
       });
     }
 
     const allAnswers = await tx.examAnswer.findMany({
       where: { submissionId: input.submissionId },
-      select: { score: true },
+      select: { questionId: true, score: true },
     });
 
-    const totalEarned = allAnswers.reduce((sum, a) => sum + (a.score ?? 0), 0);
-    const totalPoints = submission.instance.template.totalPoints;
-    const pct = totalPoints > 0 ? (totalEarned / totalPoints) * 100 : 0;
-    const pass = pct >= submission.instance.template.passingScore;
+    // F-06: denominator is the points of the questions served in this attempt.
+    const result = computeResult(
+      served,
+      allAnswers,
+      submission.instance.template.passingScore
+    );
 
-    await tx.examSubmission.update({
-      where: { id: input.submissionId },
+    const graded = await tx.examSubmission.updateMany({
+      where: { id: input.submissionId, status: "SUBMITTED" },
       data: {
         status: "GRADED",
         gradedAt: new Date(),
-        totalScore: Math.round(pct * 100) / 100,
-        passed: pass,
+        totalScore: result.percentage,
+        passed: result.passed,
       },
     });
+    if (graded.count === 0) {
+      throw new Error("Submission is not in SUBMITTED status");
+    }
 
-    return { percentage: pct, passed: pass };
+    return result;
   });
 
   await createNotification({

@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { getAllClasses, getAllLevels } from "@/server/services/organization";
 import { createClassAction, updateClassAction, deleteClassAction } from "@/server/actions/organization";
 import { EditClassDialog } from "./edit-class-dialog";
@@ -35,7 +35,7 @@ export default async function AdminClassesPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  await requireApprovedUser();
+  await requireRole(["admin"]);
 
   const t = await getTranslations("admin.organization");
   const [classes, levels] = await Promise.all([getAllClasses(), getAllLevels()]);

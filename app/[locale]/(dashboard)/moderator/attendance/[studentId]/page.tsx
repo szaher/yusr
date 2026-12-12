@@ -1,5 +1,6 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { canAccessStudent } from "@/server/permissions/ownership";
+import { requireRole } from "@/server/auth/session";
 import { isFeatureEnabled } from "@/server/services/feature-flag";
 import { notFound } from "next/navigation";
 import { db } from "@/server/db/client";
@@ -32,7 +33,7 @@ export default async function StudentAttendanceDetailPage({
 }) {
   const { locale, studentId } = await params;
   setRequestLocale(locale);
-  await requireApprovedUser();
+  const session = await requireRole(["moderator", "admin"]);
 
   const enabled = await isFeatureEnabled("attendance_management");
   if (!enabled) notFound();
@@ -40,6 +41,8 @@ export default async function StudentAttendanceDetailPage({
   const t = await getTranslations("attendance");
   const sp = await searchParams;
   const currentPage = sp.page ? parseInt(sp.page, 10) : 1;
+
+  if (!(await canAccessStudent(session.user, studentId))) notFound();
 
   const student = await db.studentProfile.findUnique({
     where: { id: studentId },

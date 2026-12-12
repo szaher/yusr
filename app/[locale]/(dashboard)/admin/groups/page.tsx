@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { getAllGroups, getAllClasses, getAllModerators } from "@/server/services/organization";
 import { createGroupAction, updateGroupAction, deleteGroupAction } from "@/server/actions/organization";
 import { EditGroupDialog } from "./edit-group-dialog";
@@ -35,7 +35,7 @@ export default async function AdminGroupsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  await requireApprovedUser();
+  await requireRole(["admin"]);
 
   const t = await getTranslations("admin.organization");
   const [groups, classes, moderators] = await Promise.all([getAllGroups(), getAllClasses(), getAllModerators()]);

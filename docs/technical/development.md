@@ -227,7 +227,7 @@ yusr/
 ├── .env.example                # Environment variable template
 ├── .env                        # Local environment variables (git-ignored)
 ├── next.config.ts              # Next.js configuration
-├── middleware.ts               # next-intl middleware
+├── proxy.ts                    # next-intl proxy
 ├── tsconfig.json               # TypeScript configuration
 ├── Dockerfile                  # Docker image
 ├── docker-compose.yml          # Docker Compose config

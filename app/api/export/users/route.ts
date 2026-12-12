@@ -1,16 +1,20 @@
-import { auth } from "@/server/auth/config";
-import { hasPermission, Permissions } from "@/server/permissions";
+import { Permissions } from "@/server/permissions";
+import { authorizeExport } from "@/server/lib/export-auth";
 import { getAllUsers } from "@/server/services/user";
 import { generateCsv } from "@/server/lib/csv";
 
 export async function GET() {
-  const session = await auth();
-  if (!session?.user) return new Response("Unauthorized", { status: 401 });
+  const denied = await authorizeExport(Permissions.USERS_LIST);
+  if (denied) return denied;
 
-  const allowed = await hasPermission(session.user.id, Permissions.USERS_LIST);
-  if (!allowed) return new Response("Forbidden", { status: 403 });
-
-  const { items: users } = await getAllUsers(1, 10000);
+  // Page through every user instead of silently truncating at one page.
+  const PAGE_SIZE = 1000;
+  const users: Awaited<ReturnType<typeof getAllUsers>>["items"] = [];
+  for (let page = 1; ; page++) {
+    const { items } = await getAllUsers(page, PAGE_SIZE);
+    users.push(...items);
+    if (items.length < PAGE_SIZE) break;
+  }
 
   const headers = ["Name", "Name (AR)", "Email", "Role", "Status", "Created At"];
   const rows = users.map((u) => [

@@ -30,7 +30,7 @@ export const getPermissionsForUser = cache(
     if (!user) return [];
 
     const rolePermKeys = user.role.permissions.map(
-      (rp: any) => rp.permission.key
+      (rp) => rp.permission.key
     );
 
     const permSet = new Set(rolePermKeys);

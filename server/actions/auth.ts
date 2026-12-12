@@ -1,22 +1,17 @@
 "use server";
 
-import { signIn, signOut, auth } from "@/server/auth/config";
+import { signIn, signOut, auth, LoginRateLimitedError } from "@/server/auth/config";
 import { registerStudent, getEnrollmentState } from "@/server/services/enrollment";
 import { registerSchema, forgotPasswordSchema } from "@/lib/validations/auth";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { db } from "@/server/db/client";
-import { generateResetToken } from "@/server/auth/password";
+import { issuePasswordResetToken, SELF_SERVICE_TTL_MS } from "@/server/services/password-reset";
 import { rateLimit, getClientIp } from "@/server/lib/rate-limit";
 import { logger } from "@/server/lib/logger";
 
 export async function loginAction(formData: FormData) {
-  const ip = await getClientIp();
-  const rl = rateLimit(`login:${ip}`, 5, 60_000);
-  if (!rl.success) {
-    return { error: "rateLimited", retryAfter: rl.retryAfter };
-  }
-
+  // Throttling happens in the credentials provider's authorize().
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
 
@@ -26,7 +21,13 @@ export async function loginAction(formData: FormData) {
       password,
       redirect: false,
     });
-  } catch {
+  } catch (error) {
+    if (
+      error instanceof LoginRateLimitedError ||
+      (error as { code?: string } | null)?.code === "rate_limited"
+    ) {
+      return { error: "rateLimited" };
+    }
     return { error: "invalidCredentials" };
   }
 
@@ -113,16 +114,10 @@ export async function forgotPasswordAction(
   // Always return success to prevent email enumeration
   if (!user) return { success: true };
 
-  // Delete any existing tokens for this user before creating a new one
-  await db.passwordResetToken.deleteMany({ where: { userId: user.id } });
+  const token = await issuePasswordResetToken(user.id, SELF_SERVICE_TTL_MS);
 
-  const token = generateResetToken();
-  const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
-
-  await db.passwordResetToken.create({
-    data: { userId: user.id, token, expiresAt },
-  });
-
+  // No mail transport is configured yet (see docs/remediation/BLOCKERS.md):
+  // in production an administrator issues reset links from Admin -> Users.
   if (process.env.NODE_ENV === "development") {
     console.log(
       `[Password Reset] ${user.email}: /ar/reset-password/${token}`

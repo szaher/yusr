@@ -12,11 +12,14 @@ s.on('error', () => { process.exit(1); });
 done
 echo "Database is ready."
 
-echo "Applying schema..."
-npx prisma db push --accept-data-loss 2>&1
+echo "Applying migrations..."
+./scripts/db-migrate.sh
 
-echo "Seeding database..."
-npx prisma db seed 2>&1 || echo "Seed skipped or already applied."
+# Idempotent reference data (roles, permissions, settings, Quran data). It never
+# creates accounts with known passwords: the first admin comes from
+# ADMIN_EMAIL / ADMIN_PASSWORD, and only while no admin exists.
+echo "Seeding reference data..."
+npx prisma db seed
 
 echo "Starting app..."
 exec node server.js

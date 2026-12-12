@@ -1,14 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { hasPermission } from "../check";
+import { hasPermission, getPermissionsForUser } from "../check";
 
 vi.mock("@/server/db/client", () => ({
   db: {
-    rolePermission: {
-      findMany: vi.fn(),
-    },
-    userPermissionOverride: {
-      findFirst: vi.fn(),
-    },
     user: {
       findUnique: vi.fn(),
     },
@@ -17,7 +11,25 @@ vi.mock("@/server/db/client", () => ({
 
 import { db } from "@/server/db/client";
 
-const mockDb = vi.mocked(db);
+const findUnique = vi.mocked(db.user.findUnique);
+
+type Override = { granted: boolean; key: string };
+
+// Shape returned by the `include` used in getPermissionsForUser.
+function userWith(rolePerms: string[], overrides: Override[] = []) {
+  return {
+    id: "user1",
+    roleId: "role1",
+    role: {
+      name: "role",
+      permissions: rolePerms.map((key) => ({ permission: { key } })),
+    },
+    permissionOverrides: overrides.map((o) => ({
+      granted: o.granted,
+      permission: { key: o.key },
+    })),
+  } as unknown as Awaited<ReturnType<typeof db.user.findUnique>>;
+}
 
 describe("hasPermission", () => {
   beforeEach(() => {
@@ -25,67 +37,31 @@ describe("hasPermission", () => {
   });
 
   it("returns true when role has the permission", async () => {
-    mockDb.user.findUnique.mockResolvedValue({
-      id: "user1",
-      roleId: "role1",
-    } as any);
-
-    mockDb.rolePermission.findMany.mockResolvedValue([
-      { roleId: "role1", permissionId: "perm1" },
-    ] as any);
-
-    mockDb.userPermissionOverride.findFirst.mockResolvedValue(null);
-
-    const result = await hasPermission("user1", "users.approve");
-    expect(result).toBe(true);
+    findUnique.mockResolvedValue(userWith(["users.approve"]));
+    await expect(hasPermission("user1", "users.approve")).resolves.toBe(true);
   });
 
   it("returns false when role lacks the permission and no override", async () => {
-    mockDb.user.findUnique.mockResolvedValue({
-      id: "user1",
-      roleId: "role1",
-      role: { name: "student" },
-    } as any);
-
-    mockDb.rolePermission.findMany.mockResolvedValue([]);
-    mockDb.userPermissionOverride.findFirst.mockResolvedValue(null);
-
-    const result = await hasPermission("user1", "users.approve");
-    expect(result).toBe(false);
+    findUnique.mockResolvedValue(userWith([]));
+    await expect(hasPermission("user1", "users.approve")).resolves.toBe(false);
   });
 
   it("override granted=true overrides role denial", async () => {
-    mockDb.user.findUnique.mockResolvedValue({
-      id: "user1",
-      roleId: "role1",
-      role: { name: "student" },
-    } as any);
-
-    mockDb.rolePermission.findMany.mockResolvedValue([]);
-    mockDb.userPermissionOverride.findFirst.mockResolvedValue({
-      granted: true,
-    } as any);
-
-    const result = await hasPermission("user1", "users.approve");
-    expect(result).toBe(true);
+    findUnique.mockResolvedValue(
+      userWith([], [{ granted: true, key: "users.approve" }])
+    );
+    await expect(hasPermission("user1", "users.approve")).resolves.toBe(true);
   });
 
   it("override granted=false overrides role permission", async () => {
-    mockDb.user.findUnique.mockResolvedValue({
-      id: "user1",
-      roleId: "role1",
-      role: { name: "admin" },
-    } as any);
+    findUnique.mockResolvedValue(
+      userWith(["users.approve"], [{ granted: false, key: "users.approve" }])
+    );
+    await expect(hasPermission("user1", "users.approve")).resolves.toBe(false);
+  });
 
-    mockDb.rolePermission.findMany.mockResolvedValue([
-      { roleId: "role1", permissionId: "p1" },
-    ] as any);
-
-    mockDb.userPermissionOverride.findFirst.mockResolvedValue({
-      granted: false,
-    } as any);
-
-    const result = await hasPermission("user1", "users.approve");
-    expect(result).toBe(false);
+  it("returns no permissions for an unknown user", async () => {
+    findUnique.mockResolvedValue(null);
+    await expect(getPermissionsForUser("missing")).resolves.toEqual([]);
   });
 });

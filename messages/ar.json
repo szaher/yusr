@@ -83,7 +83,8 @@
     "nameTooShort": "الاسم يجب أن يكون حرفين على الأقل",
     "registrationSuccess": "تم التسجيل بنجاح. طلبك قيد المراجعة.",
     "resetLinkSent": "تم إرسال رابط إعادة التعيين إلى بريدك الإلكتروني",
-    "passwordResetSuccess": "تم تغيير كلمة المرور بنجاح"
+    "passwordResetSuccess": "تم تغيير كلمة المرور بنجاح",
+    "rateLimited": "محاولات كثيرة جدًا. يرجى الانتظار دقيقة ثم المحاولة مرة أخرى."
   },
   "registration": {
     "title": "نموذج التسجيل",
@@ -428,6 +429,9 @@
       "roleStudent": "طالب",
       "roleSupport": "دعم",
       "promoteToModerator": "ترقية لمشرف",
+      "resetLink": "رابط إعادة التعيين",
+      "resetLinkCopied": "تم النسخ",
+      "resetLinkNote": "سلّم هذا الرابط للمستخدم بشكل خاص. يُستخدم مرة واحدة وتنتهي صلاحيته خلال 24 ساعة.",
       "exportUsers": "تصدير المستخدمين",
       "searchPlaceholder": "بحث بالاسم أو البريد الإلكتروني..."
     },
@@ -440,7 +444,14 @@
       "groupName": "اسم المجموعة",
       "assignModerator": "تعيين مشرف",
       "assignStudent": "إضافة طالب",
-      "noModerator": "-- بدون مشرف --"
+      "noModerator": "-- بدون مشرف --",
+      "edit": "تعديل",
+      "editLevel": "تعديل المستوى",
+      "editClass": "تعديل الفصل",
+      "editGroup": "تعديل المجموعة",
+      "save": "حفظ",
+      "delete": "حذف",
+      "deleteConfirm": "هل أنت متأكد من حذف هذا العنصر؟ لا يمكن التراجع عن ذلك."
     },
     "featureFlags": {
       "title": "إعدادات الميزات",

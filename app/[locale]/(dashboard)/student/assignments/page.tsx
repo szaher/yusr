@@ -1,6 +1,5 @@
-import { auth } from "@/server/auth/config";
+import { requireRole } from "@/server/auth/session";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { redirect } from "next/navigation";
 import { getStudentAssignments } from "@/server/services/assignment";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -16,8 +15,7 @@ export default async function StudentAssignmentsPage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const session = await auth();
-  if (!session?.user) redirect(`/${locale}/login`);
+  const session = await requireRole(["student"]);
 
   const t = await getTranslations("assignments");
 

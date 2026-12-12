@@ -1,4 +1,4 @@
-import { db } from "@/server/db/client";
+import { consumeResetToken, isResetTokenValid } from "@/server/services/password-reset";
 import { hashPassword } from "@/server/auth/password";
 import { resetPasswordSchema } from "@/lib/validations/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,29 +18,9 @@ async function resetPasswordAction(formData: FormData) {
   const parsed = resetPasswordSchema.safeParse({ password, confirmPassword });
   if (!parsed.success) return;
 
-  const resetToken = await db.passwordResetToken.findUnique({
-    where: { token },
-  });
-
-  if (!resetToken || resetToken.usedAt || resetToken.expiresAt < new Date()) {
-    return;
-  }
-
   const hashedPassword = await hashPassword(parsed.data.password);
-
-  await db.$transaction(async (tx) => {
-    await tx.user.update({
-      where: { id: resetToken.userId },
-      data: {
-        passwordHash: hashedPassword,
-        tokenVersion: { increment: 1 },
-      },
-    });
-    await tx.passwordResetToken.update({
-      where: { id: resetToken.id },
-      data: { usedAt: new Date() },
-    });
-  });
+  const changed = await consumeResetToken(token, hashedPassword);
+  if (!changed) return;
 
   redirect("/ar/login");
 }
@@ -55,11 +35,7 @@ export default async function ResetPasswordPage({
 
   const t = await getTranslations("auth");
 
-  const resetToken = await db.passwordResetToken.findUnique({
-    where: { token },
-  });
-
-  if (!resetToken || resetToken.usedAt || resetToken.expiresAt < new Date()) {
+  if (!(await isResetTokenValid(token))) {
     return (
       <div className="flex min-h-screen items-center justify-center p-4">
         <Card className="max-w-md">

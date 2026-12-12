@@ -554,11 +554,12 @@ export default async function Sidebar() {
 
 ## Testing Credentials
 
-### Demo Users (Seeded)
+### Demo Users (development and E2E only)
+
+Created only with `SEED_DEMO_DATA=basic` or `true`, which the seed refuses in production. The administrator is created from `ADMIN_EMAIL` / `ADMIN_PASSWORD`; E2E runs use `admin@yusr.academy` / `admin123456` on a disposable database.
 
 | Email | Password | Role | Status |
 |-------|----------|------|--------|
-| admin@yusr.academy | admin123456 | admin | ACTIVE |
 | moderator@yusr.academy | demo123456 | moderator | ACTIVE |
 | student@yusr.academy | demo123456 | student | ACTIVE |
 | support@yusr.academy | demo123456 | support | ACTIVE |

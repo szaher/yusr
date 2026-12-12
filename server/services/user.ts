@@ -2,6 +2,7 @@ import { db } from "@/server/db/client";
 import { hashPassword } from "@/server/auth/password";
 import { createAuditLog } from "./audit-log";
 import type { CreateModeratorInput } from "@/lib/validations/user";
+import type { AccountStatus } from "@/prisma/generated/prisma/enums";
 
 export async function getAllUsers(
   page = 1,
@@ -114,7 +115,11 @@ export async function updateAccountStatus(
 ) {
   const user = await db.user.update({
     where: { id: userId },
-    data: { accountStatus: status as any },
+    data: {
+      accountStatus: status as AccountStatus,
+      // Suspending an account revokes its existing sessions (F-16).
+      ...(status !== "ACTIVE" ? { tokenVersion: { increment: 1 } } : {}),
+    },
   });
 
   await createAuditLog({

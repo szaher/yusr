@@ -1,10 +1,11 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { getAllUsers } from "@/server/services/user";
 import { createModeratorAction, updateAccountStatusAction, promoteToModeratorAction } from "@/server/actions/user";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { SearchInput } from "@/components/shared/search-input";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { ResetLinkButton } from "@/components/admin/reset-link-button";
 
 const createModerator = createModeratorAction as unknown as (formData: FormData) => void;
 const updateStatus = updateAccountStatusAction as unknown as (formData: FormData) => void;
@@ -38,7 +39,7 @@ export default async function AdminUsersPage({
   const { locale } = await params;
   const { search, role, status } = await searchParamsPromise;
   setRequestLocale(locale);
-  await requireApprovedUser();
+  await requireRole(["admin"]);
 
   const t = await getTranslations("admin.users");
   const tCommon = await getTranslations("common");
@@ -139,6 +140,12 @@ export default async function AdminUsersPage({
               </TableCell>
               <TableCell>
                 <div className="flex gap-2">
+                  <ResetLinkButton
+                    userId={user.id}
+                    label={t("resetLink")}
+                    copiedLabel={t("resetLinkCopied")}
+                    note={t("resetLinkNote")}
+                  />
                   {user.role?.name !== "moderator" && user.role?.name !== "admin" && (
                     <form action={promoteModerator}>
                       <input type="hidden" name="userId" value={user.id} />

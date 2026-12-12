@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { getModeratorGroups } from "@/server/services/organization";
 import { updateGroupCadenceAction } from "@/server/actions/memorization";
 import { Card, CardContent } from "@/components/ui/card";
@@ -24,7 +24,7 @@ export default async function ModeratorGroupsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const session = await requireApprovedUser();
+  const session = await requireRole(["moderator", "admin"]);
 
   const t = await getTranslations("moderator.groups");
   const mt = await getTranslations("memorization.cadence");

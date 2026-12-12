@@ -1,5 +1,6 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { canAccessStudent } from "@/server/permissions/ownership";
+import { requireRole } from "@/server/auth/session";
 import { getReviewDetail } from "@/server/services/memorization-review";
 import { notFound } from "next/navigation";
 import {
@@ -26,13 +27,19 @@ export default async function ReviewDetailPage({
 }: {
   params: Promise<{ locale: string; studentId: string; reviewId: string }>;
 }) {
-  const { locale, reviewId } = await params;
+  const { locale, studentId, reviewId } = await params;
   setRequestLocale(locale);
-  await requireApprovedUser();
+  const session = await requireRole(["moderator", "admin"]);
 
   const t = await getTranslations("memorization");
   const review = await getReviewDetail(reviewId);
   if (!review) notFound();
+  if (
+    review.plan.studentId !== studentId ||
+    !(await canAccessStudent(session.user, review.plan.studentId))
+  ) {
+    notFound();
+  }
 
   const fromName = locale === "ar" ? review.fromSurah.nameAr : review.fromSurah.nameEn;
   const toName = locale === "ar" ? review.toSurah.nameAr : review.toSurah.nameEn;

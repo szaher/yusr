@@ -1,0 +1,594 @@
+{
+  "source_audit": "docs/remediation/evidence/audit-report.md (code 6654c67)",
+  "branch": "remediation/production-readiness",
+  "note": "Independent verification pass required; not self-verified.",
+  "findings": [
+    {
+      "id": "F-01",
+      "priority": "P0",
+      "status": "PENDING_VERIFICATION",
+      "root_cause": "The container entrypoint synced the schema with `prisma db push --accept-data-loss` on every start; there was no migration history.",
+      "files_changed": [
+        "prisma/migrations/0_init/migration.sql",
+        "prisma/migrations/migration_lock.toml",
+        "scripts/db-migrate.sh",
+        "docker-entrypoint.sh",
+        "Dockerfile",
+        "docs/technical/deployment.md",
+        "e2e/global-setup.ts",
+        ".github/workflows/ci.yml"
+      ],
+      "fix": "Baseline migration generated from the current schema. The entrypoint runs `scripts/db-migrate.sh`: `migrate deploy` on fresh or migrated databases. A db-push database is baselined only when the live schema has zero drift; otherwise start-up stops without changing anything. No `--accept-data-loss` anywhere.",
+      "tests_added": [
+        "evidence/F-01-F-15/validation.md (fresh / legacy / drift cases)",
+        "CI integration job runs `prisma migrate deploy`"
+      ],
+      "validation": [
+        "scripts/db-migrate.sh on 3 disposable DBs: fresh exit 0; legacy exit 0 with 1/1 rows kept and 0_init applied_steps_count=0; drifted exit 1 with the extra column and its data intact",
+        "Container: fresh start applied 0_init; restart and re-create logged 'No pending migrations'"
+      ],
+      "remaining_risks": [
+        "Installs on an older schema than this release must reconcile drift manually (runbook in deployment.md).",
+        "Future schema changes now need a reviewed migration per change."
+      ],
+      "rollback": "Revert commit 239d7b1. Do not roll back past this release on a database already baselined unless you also keep `_prisma_migrations` (harmless to older images, which ignore it). Take a pg_dump before any upgrade.",
+      "commits": [
+        "239d7b1"
+      ],
+      "human_decision_required": "Operator: confirm the upgrade path for existing installs (run this release once before later releases)."
+    },
+    {
+      "id": "F-15",
+      "priority": "P0",
+      "status": "PENDING_VERIFICATION",
+      "root_cause": "The seed hard-coded admin@yusr.academy / admin123456, created 7 demo accounts (demo123456) unconditionally, and ran on every start; the docs published the admin password.",
+      "files_changed": [
+        "prisma/seed.ts",
+        "prisma/demo-seed.ts",
+        "scripts/report-default-accounts.ts",
+        "installer/install.sh",
+        "docker-compose.yml",
+        ".env.example",
+        "docs/installation.md",
+        "docs/technical/authentication.md",
+        "docs/technical/deployment.md"
+      ],
+      "fix": "The first admin is created only from ADMIN_EMAIL/ADMIN_PASSWORD while no admin exists (≥12 characters and not a published password in production). Demo data is opt-in (SEED_DEMO_DATA=basic|true) and refused in production. The installer prompts for the admin. The docs no longer publish credentials. A read-only script reports accounts that still accept a published password. Nothing existing is deleted.",
+      "tests_added": [
+        "evidence/F-01-F-15/validation.md cases S1–S7",
+        "scripts/report-default-accounts.ts"
+      ],
+      "validation": [
+        "Seed cases S1–S7 as documented",
+        "Container: admin123456 and demo123456 logins give no session; the env-supplied admin gets a session; the report shows 0 published-password accounts; re-create with different ADMIN_* keeps the single original admin"
+      ],
+      "remaining_risks": [
+        "Existing installs still contain the old accounts until an operator changes or deactivates them.",
+        "ADMIN_PASSWORD stays in .env until the operator removes it (installer reminds them)."
+      ],
+      "rollback": "Revert commits 239d7b1 and aa96fb8 (this re-introduces the published credentials; not recommended).",
+      "commits": [
+        "239d7b1",
+        "aa96fb8"
+      ],
+      "human_decision_required": "Operator: rotate admin@yusr.academy and review the demo accounts on every existing install."
+    },
+    {
+      "id": "F-03",
+      "priority": "P0",
+      "status": "PENDING_VERIFICATION",
+      "root_cause": "There was no page-level role guard: staff pages called only requireApprovedUser(), the layout checked only that a session existed, and moderator detail pages had no group-ownership check. Next.js layouts do not re-run on client navigation, so they cannot be the guard.",
+      "files_changed": [
+        "server/auth/session.ts",
+        "server/permissions/ownership.ts",
+        "app/[locale]/(dashboard)/** (all admin, moderator, support and student pages)",
+        "server/services/assignment.ts",
+        "server/services/memorization-review.ts",
+        "e2e/security/staff-pages.spec.ts",
+        "e2e/fixtures.ts"
+      ],
+      "fix": "requireRole() runs on every dashboard page before data loads. Admin pages: admin. Moderator pages: moderator+admin. Support pages: support+admin. Student pages: student. Wrong-role users are redirected to their own dashboard. Moderator detail pages check group ownership (canAccessStudent / moderatesGroup / canAccessAssignment). The student assignment detail is scoped to the signed-in student.",
+      "tests_added": [
+        "e2e/security/staff-pages.spec.ts (11 tests)"
+      ],
+      "validation": [
+        "Pre-fix code: 9/11 new specs fail (evidence/F-03/e2e-before-fix.log)",
+        "Post-fix: 14/14 security specs pass (evidence/F-03/e2e-after-fix.log)",
+        "Full E2E suite 69/69 (evidence/e2e/full-suite.md)"
+      ],
+      "remaining_risks": [
+        "List pages (e.g. moderator/students) rely on their existing queries for scoping; only detail pages received new object checks.",
+        "Admins reaching moderator detail pages are allowed by design (role matrix pending approval)."
+      ],
+      "rollback": "Revert commit a52784e.",
+      "commits": [
+        "a52784e"
+      ],
+      "human_decision_required": "Product/security owner: approve the page-to-role matrix."
+    },
+    {
+      "id": "F-02",
+      "priority": "P0",
+      "status": "PENDING_VERIFICATION",
+      "root_cause": "gradeSubmission used examAnswer.update, which throws P2025 for questions without an answer row (all RECITATION questions and any unanswered question).",
+      "files_changed": [
+        "server/services/exam.ts",
+        "server/services/exam-scoring.ts",
+        "tests/integration/exam-grading.test.ts",
+        "tests/integration/fixtures.ts"
+      ],
+      "fix": "Grading upserts answer rows keyed on (submissionId, questionId). The SUBMITTED→GRADED transition is a conditional update.",
+      "tests_added": [
+        "tests/integration/exam-grading.test.ts › F-02"
+      ],
+      "validation": [
+        "Fails on the old service (P2025), passes after (evidence/assessment/integration-*.log)"
+      ],
+      "remaining_risks": [],
+      "rollback": "Revert commit 242ab2f (reverts all assessment fixes together).",
+      "commits": [
+        "242ab2f"
+      ]
+    },
+    {
+      "id": "F-04",
+      "priority": "P1",
+      "status": "PENDING_VERIFICATION",
+      "root_cause": "The audio download route had no authentication and served files as public/immutable. Upload accepted any session, including PENDING ones, with no rate limit or content check. The path check matched sibling directories.",
+      "files_changed": [
+        "app/api/files/audio/[...path]/route.ts",
+        "app/api/upload/audio/route.ts",
+        "server/services/audio-access.ts",
+        "server/lib/audio-file.ts",
+        "server/lib/__tests__/audio-file.test.ts",
+        "tests/integration/audio-access.test.ts"
+      ],
+      "fix": "Download requires an ACTIVE session and an entitlement: admin, the uploader, the referenced student, that student's moderators, or students assigned an assignment whose material links the file. Responses are private, no-store and nosniff. Upload requires an ACTIVE moderator or admin, is limited to 10/min and 200/day per user, and must pass magic-byte audio detection. The path check uses base + separator.",
+      "tests_added": [
+        "server/lib/__tests__/audio-file.test.ts",
+        "tests/integration/audio-access.test.ts"
+      ],
+      "validation": [
+        "Unit and integration tests pass",
+        "Container: anonymous GET → 401 with Cache-Control private, no-store"
+      ],
+      "remaining_risks": [
+        "Upload rate limits are in-memory, per process.",
+        "Files uploaded before this change keep their URLs; access to them now follows the same rules."
+      ],
+      "rollback": "Revert commit da1a534.",
+      "commits": [
+        "da1a534"
+      ],
+      "human_decision_required": "Product owner: confirm that only moderators and admins upload audio (the only UI that uses upload today)."
+    },
+    {
+      "id": "F-05",
+      "priority": "P1",
+      "status": "PENDING_VERIFICATION",
+      "root_cause": "saveAnswers created attempt N+1 whenever no open attempt existed, bypassing createRetakeSubmission's maxAttempts check; the 'already submitted' guard was unreachable. Graded attempts showed correct options while retakes remained.",
+      "files_changed": [
+        "server/services/exam.ts",
+        "app/[locale]/(dashboard)/student/exams/[instanceId]/page.tsx",
+        "tests/integration/exam-grading.test.ts"
+      ],
+      "fix": "saveAnswers writes only to the latest attempt and creates only attempt 1 (with its question draw). Retakes go through createRetakeSubmission. Submit is a conditional update. Correct options and auto-graded per-question scores are shown only when no further attempt is possible.",
+      "tests_added": [
+        "tests/integration/exam-grading.test.ts › F-05 (2 tests)"
+      ],
+      "validation": [
+        "maxAttempts=1 second submit: accepted before, 'Exam already submitted' after; 1 row"
+      ],
+      "remaining_risks": [
+        "Answer-reveal timing is a grading-policy choice pending academic approval."
+      ],
+      "rollback": "Revert commit 242ab2f.",
+      "commits": [
+        "242ab2f"
+      ],
+      "human_decision_required": "Academic lead: approve the answer-reveal timing."
+    },
+    {
+      "id": "F-06",
+      "priority": "P1",
+      "status": "PENDING_VERIFICATION",
+      "root_cause": "The percentage used template.totalPoints even when a pool served a subset of questions.",
+      "files_changed": [
+        "server/services/exam-scoring.ts",
+        "server/services/exam.ts",
+        "server/services/__tests__/exam-scoring.test.ts",
+        "tests/integration/exam-grading.test.ts"
+      ],
+      "fix": "The denominator is the points of the questions served in that attempt (stored questionOrder, else the template). Answers to undrawn questions are ignored. Historical totals are not recomputed.",
+      "tests_added": [
+        "server/services/__tests__/exam-scoring.test.ts",
+        "tests/integration/exam-grading.test.ts › F-06 (2 tests)"
+      ],
+      "validation": [
+        "2-of-4 pool, all correct: 50%/fail before, 100%/pass after"
+      ],
+      "remaining_risks": [
+        "Past pooled results remain as originally computed; re-grading them needs a separate approved operation."
+      ],
+      "rollback": "Revert commit 242ab2f.",
+      "commits": [
+        "242ab2f"
+      ],
+      "human_decision_required": "Academic lead: approve the served-question denominator, and decide whether past pooled exams are re-graded."
+    },
+    {
+      "id": "F-07",
+      "priority": "P2",
+      "status": "PENDING_VERIFICATION",
+      "root_cause": "startedAt was set at the first save instead of the first view; expiry was enforced only by client-side auto-submit, so abandoned attempts stayed IN_PROGRESS and could not be graded.",
+      "files_changed": [
+        "server/services/exam.ts",
+        "tests/integration/exam-grading.test.ts"
+      ],
+      "fix": "The timer starts when questions are first shown during the exam window. A save past the time limit (+30s grace) is rejected and the attempt is finalised with the answers saved before the deadline. Expired attempts (time limit or window end) are finalised when the student or moderator next opens the exam.",
+      "tests_added": [
+        "tests/integration/exam-grading.test.ts › F-07 (3 tests)"
+      ],
+      "validation": [
+        "All 3 fail before, pass after"
+      ],
+      "remaining_risks": [
+        "Finalisation happens on access, not on a schedule.",
+        "Finalising at window end is a policy choice pending approval."
+      ],
+      "rollback": "Revert commit 242ab2f.",
+      "commits": [
+        "242ab2f"
+      ],
+      "human_decision_required": "Academic lead: approve start-on-view and finalise-at-expiry."
+    },
+    {
+      "id": "F-08",
+      "priority": "P2",
+      "status": "PENDING_VERIFICATION",
+      "root_cause": "The grading service accepted any score (only an HTML max attribute limited it).",
+      "files_changed": [
+        "server/services/exam-scoring.ts",
+        "server/services/exam.ts"
+      ],
+      "fix": "Scores must be finite and within 0..question points, and only for questions served in the attempt; violations throw before anything is written.",
+      "tests_added": [
+        "server/services/__tests__/exam-scoring.test.ts",
+        "tests/integration/exam-grading.test.ts › F-08"
+      ],
+      "validation": [
+        "Score 5 on a 1-point question: 500%/pass before, rejected after with the attempt left SUBMITTED"
+      ],
+      "remaining_risks": [],
+      "rollback": "Revert commit 242ab2f.",
+      "commits": [
+        "242ab2f"
+      ]
+    },
+    {
+      "id": "F-09",
+      "priority": "P1",
+      "status": "PENDING_VERIFICATION",
+      "root_cause": "CI ran the removed `next lint`. Permission unit tests mocked an outdated query shape. Vitest collected Playwright specs. The E2E database was hard-coded to localhost:5432 and reset on every run. The E2E web server waited on a page that needs seeded tables. Login timeouts were caused by the 5/min login limiter (confirmed). There were 28 ESLint errors.",
+      "files_changed": [
+        "vitest.config.ts",
+        "vitest.integration.config.ts",
+        "tests/integration/**",
+        "server/permissions/__tests__/check.test.ts",
+        "playwright.config.ts",
+        "e2e/test-env.ts",
+        "e2e/global-setup.ts",
+        "e2e/fixtures.ts",
+        "package.json",
+        ".github/workflows/ci.yml",
+        "eslint.config.mjs",
+        "various (lint fixes)"
+      ],
+      "fix": "Vitest runs unit tests only, and a separate integration config runs DB tests. The E2E database is overridable and refused unless its name ends in _test. E2E waits on /api/health and raises the login limit through an env var only for the test server. pnpm lint runs eslint. CI runs lint, tsc, unit tests, a migrate-deploy + integration job and E2E. packageManager is pinned so pnpm/action-setup can run. All ESLint errors fixed without disabling rules. Nine pre-existing E2E spec defects repaired (strict-mode locators, unconfirmed dialogs, debounce race, stale labels, data collision).",
+      "tests_added": [
+        "36 unit tests",
+        "14 integration tests",
+        "11 E2E security specs"
+      ],
+      "validation": [
+        "tsc exit 0 (baseline 2)",
+        "eslint 0 errors (baseline 28)",
+        "vitest unit 38/38 (baseline 0/4)",
+        "integration 14/14",
+        "next build exit 0",
+        "E2E 69/69 with retries=0 (evidence/e2e/full-suite.md)"
+      ],
+      "remaining_risks": [
+        "CI itself has not run (nothing was pushed)."
+      ],
+      "rollback": "Revert commits 5040a60 and a55071e (and the CI hunk of 242ab2f).",
+      "commits": [
+        "5040a60",
+        "bbcd0a3",
+        "242ab2f",
+        "a55071e",
+        "c652212"
+      ]
+    },
+    {
+      "id": "F-10",
+      "priority": "P1",
+      "status": "PENDING_VERIFICATION",
+      "root_cause": "Outdated next (16.2.6) and next-auth (beta.31) with published critical advisories; Prisma 7.8 transitive advisories; the shadcn CLI listed as a runtime dependency; pnpm@latest in the Dockerfile.",
+      "files_changed": [
+        "package.json",
+        "pnpm-lock.yaml",
+        "Dockerfile"
+      ],
+      "fix": "next and eslint-config-next 16.5.1, next-auth beta.32, Prisma 7.10.1, zod 4.6.7, shadcn moved to devDependencies, in-range transitive refresh, pnpm pinned to 10.30.3.",
+      "tests_added": [
+        "(regression covered by tsc, unit, integration, build, E2E)"
+      ],
+      "validation": [
+        "pnpm audit --prod: critical 10→0, high 55→4 (evidence/F-10/audit-summary.md)"
+      ],
+      "remaining_risks": [
+        "4 high advisories remain, all exact-pinned inside @serwist/next and @prisma/config (build/CLI paths)."
+      ],
+      "rollback": "Revert commit ed27a39 (re-introduces the critical advisories).",
+      "commits": [
+        "ed27a39"
+      ]
+    },
+    {
+      "id": "F-12",
+      "priority": "P1",
+      "status": "BLOCKED",
+      "root_cause": "No mail transport exists. Reset tokens were stored in plain text and consumed non-atomically.",
+      "files_changed": [
+        "server/services/password-reset.ts",
+        "server/actions/auth.ts",
+        "server/actions/user.ts",
+        "app/[locale]/(auth)/reset-password/[token]/page.tsx",
+        "app/[locale]/(dashboard)/admin/users/page.tsx",
+        "components/admin/reset-link-button.tsx",
+        "lib/constants/permissions.ts",
+        "messages/*.json",
+        "tests/integration/password-reset.test.ts"
+      ],
+      "fix": "Done: tokens hashed at rest and consumed atomically (single use, expiry); a reset ends sessions and clears lockout; admins can issue a one-time 24h link (audit-logged) as a working recovery path. Blocked: email delivery of self-service links.",
+      "tests_added": [
+        "tests/integration/password-reset.test.ts"
+      ],
+      "validation": [
+        "2 integration tests pass"
+      ],
+      "remaining_risks": [
+        "Self-service reset email is not sent in production until a provider is chosen."
+      ],
+      "rollback": "Revert commit 0b3e1bf.",
+      "commits": [
+        "0b3e1bf"
+      ],
+      "human_decision_required": "Product/ops: choose a mail provider and sender domain (see BLOCKERS.md B-04)."
+    },
+    {
+      "id": "F-13",
+      "priority": "P1",
+      "status": "PENDING_VERIFICATION",
+      "root_cause": "Uploads lived in the container layer (no volume); /app was root-owned while the app ran as uid 1001; backups excluded uploads; the image tag was :latest; restarts re-ran F-01.",
+      "files_changed": [
+        "Dockerfile",
+        "docker-compose.yml",
+        "installer/install.sh",
+        "docs/technical/deployment.md"
+      ],
+      "fix": "/app/uploads is created and owned by nextjs, with UPLOAD_DIR set. A named uploads volume is used in both compose files. Image pinned via YUSR_IMAGE_TAG. backup.sh archives DB, uploads and config with strict mode and umask 077. Restore runbook added.",
+      "tests_added": [
+        "evidence/F-13/container-test.md"
+      ],
+      "validation": [
+        "Container: nextjs can write to /app/uploads (EACCES resolved); a file survives restart and re-create",
+        "Generated backup.sh passes bash -n and shellcheck"
+      ],
+      "remaining_risks": [
+        "Restore drill not yet rehearsed on a real host; backup encryption and off-site copy not implemented (operator decision)."
+      ],
+      "rollback": "Revert commit 8a75977. Existing deployments: keep the uploads volume; removing it deletes recordings.",
+      "commits": [
+        "8a75977"
+      ],
+      "human_decision_required": "Operator: backup encryption and key custody, RPO/RTO targets, rehearse the restore drill."
+    },
+    {
+      "id": "F-14",
+      "priority": "P1",
+      "status": "BLOCKED",
+      "root_cause": "Registration collects data about likely minors with no privacy notice, terms, guardian flow, retention or deletion. The service worker cached authenticated pages and audio.",
+      "files_changed": [
+        "app/sw.ts",
+        "components/layout/logout-button.tsx",
+        "components/layout/header.tsx"
+      ],
+      "fix": "Done (technical): signed-in pages, RSC payloads and /api/* (including audio) are network-only in the service worker; logout clears runtime caches. Blocked: privacy notice, terms, guardian consent, retention policy, account deletion and export, which need legal and product input. No legal text was invented.",
+      "tests_added": [],
+      "validation": [
+        "tsc, lint and build pass; behaviour to be checked in a browser during verification"
+      ],
+      "remaining_risks": [
+        "Legal and compliance exposure remains until the blocked items are delivered."
+      ],
+      "rollback": "Revert commit 51302d6.",
+      "commits": [
+        "51302d6"
+      ],
+      "human_decision_required": "Legal/product: jurisdiction, privacy notice and terms, guardian consent for minors, retention periods, deletion and export requirements."
+    },
+    {
+      "id": "F-11",
+      "priority": "P2",
+      "status": "PENDING_VERIFICATION",
+      "root_cause": "Export routes used permission keys that were never seeded (a second permission list diverged); the CSV writer did not neutralise formulas; the users export truncated at 10,000.",
+      "files_changed": [
+        "lib/constants/permissions.ts",
+        "server/permissions/constants.ts",
+        "server/lib/csv.ts",
+        "server/lib/export-auth.ts",
+        "app/api/export/*",
+        "server/lib/__tests__/csv.test.ts"
+      ],
+      "fix": "users.list and reports.view added to the single permission list (admin only); the second list now re-exports it. Exports require an ACTIVE account. Formula-leading cells are prefixed with '. The users export pages through all users.",
+      "tests_added": [
+        "server/lib/__tests__/csv.test.ts"
+      ],
+      "validation": [
+        "Unit tests pass"
+      ],
+      "remaining_risks": [
+        "Live admin export not re-probed after the fix (to do in verification)."
+      ],
+      "rollback": "Revert commit 647514e.",
+      "commits": [
+        "647514e"
+      ]
+    },
+    {
+      "id": "F-16",
+      "priority": "P2",
+      "status": "PENDING_VERIFICATION",
+      "root_cause": "On a tokenVersion mismatch the JWT kept its role and ACTIVE status with id=null; deleted users kept their sessions; status was refreshed every 5 minutes; suspension did not revoke sessions.",
+      "files_changed": [
+        "server/auth/jwt.ts",
+        "server/auth/config.ts",
+        "server/services/user.ts",
+        "server/auth/__tests__/jwt.test.ts"
+      ],
+      "fix": "The jwt callback returns null (the cookie is cleared) on a mismatch, a missing user or a missing id. Refresh interval is 60s. Suspending, banning or deactivating bumps tokenVersion.",
+      "tests_added": [
+        "server/auth/__tests__/jwt.test.ts"
+      ],
+      "validation": [
+        "5 unit tests pass"
+      ],
+      "remaining_risks": [
+        "Up to 60s of continued access after suspension."
+      ],
+      "rollback": "Revert commit 6cd557e.",
+      "commits": [
+        "6cd557e"
+      ]
+    },
+    {
+      "id": "F-17",
+      "priority": "P2",
+      "status": "PENDING_VERIFICATION",
+      "root_cause": "The limiter ran only in loginAction (bypassable through /api/auth/callback/credentials) and keyed on the client-supplied left-most X-Forwarded-For.",
+      "files_changed": [
+        "server/lib/rate-limit.ts",
+        "server/auth/config.ts",
+        "server/actions/auth.ts",
+        "messages/*.json",
+        "playwright.config.ts",
+        "server/lib/__tests__/rate-limit.test.ts"
+      ],
+      "fix": "Throttling runs inside authorize(), covering both entry points. The client IP is the trusted proxy hop (TRUSTED_PROXY_HOPS, default 1). The 5/min default is kept. The missing translation was added.",
+      "tests_added": [
+        "server/lib/__tests__/rate-limit.test.ts"
+      ],
+      "validation": [
+        "5 tests fail before, pass after",
+        "Container: callback attempts 6–7 → code=rate_limited"
+      ],
+      "remaining_risks": [
+        "Limiter is in-memory per process.",
+        "Spoofable when the app is exposed without a proxy (documented).",
+        "Per-account hard lockout can still be abused to lock a known account (policy decision)."
+      ],
+      "rollback": "Revert commit bbcd0a3.",
+      "commits": [
+        "bbcd0a3"
+      ],
+      "human_decision_required": "Security owner: lockout policy (hard lockout vs progressive delay)."
+    },
+    {
+      "id": "F-18",
+      "priority": "P3",
+      "status": "PENDING_VERIFICATION",
+      "root_cause": "Four small issues: a U+FEFF byte-order mark before ayah 1:1; markNotificationRead without an ownership filter; no security headers; deprecated middleware.ts.",
+      "files_changed": [
+        "prisma/data/quran-ayah-text.json",
+        "prisma/scripts/fetch-quran-text.ts",
+        "prisma/__tests__/quran-dataset.test.ts",
+        "server/services/notification.ts",
+        "server/actions/notification.ts",
+        "tests/integration/notification.test.ts",
+        "next.config.ts",
+        "proxy.ts",
+        "docs/technical/*.md"
+      ],
+      "fix": "BOM removed (invisible character only; visible text unchanged) and guarded in the fetch script and a test. Notification update scoped to the recipient. Baseline security headers and no x-powered-by. middleware.ts renamed to proxy.ts.",
+      "tests_added": [
+        "prisma/__tests__/quran-dataset.test.ts",
+        "tests/integration/notification.test.ts"
+      ],
+      "validation": [
+        "Dataset test fails before, passes after",
+        "Container: headers present",
+        "Build: deprecation warning gone"
+      ],
+      "remaining_risks": [
+        "No full Content-Security-Policy yet."
+      ],
+      "rollback": "Revert commit 9d4227d.",
+      "commits": [
+        "9d4227d"
+      ],
+      "human_decision_required": "Curriculum reviewer: acknowledge the BOM removal as an encoding fix (text unchanged)."
+    },
+    {
+      "id": "N-01",
+      "priority": "P3",
+      "status": "PENDING_VERIFICATION",
+      "root_cause": "Admin levels, classes and groups pages used admin.organization.{edit,editLevel,editClass,editGroup,save,delete,deleteConfirm}, which were never defined; found from MISSING_MESSAGE errors during the full E2E run (new finding, not in the audit).",
+      "files_changed": [
+        "messages/ar.json",
+        "messages/en.json",
+        "lib/__tests__/messages.test.ts"
+      ],
+      "fix": "Added the seven UI labels in Arabic and English.",
+      "tests_added": [
+        "lib/__tests__/messages.test.ts"
+      ],
+      "validation": [
+        "Test fails without the labels and passes with them",
+        "No MISSING_MESSAGE in the final E2E run"
+      ],
+      "remaining_risks": [
+        "Arabic wording should be checked by a native-speaking reviewer."
+      ],
+      "rollback": "Revert commit 086b8f2.",
+      "commits": [
+        "086b8f2"
+      ]
+    }
+  ],
+  "additional": [
+    {
+      "id": "CUR-01",
+      "priority": "P1",
+      "status": "BLOCKED",
+      "summary": "The curriculum gate stays UNKNOWN: no qualified reviewer has signed off on the Quran text, translation licence, boundaries, tajweed rubric, badges or plan templates. No content was changed apart from the F-18 encoding fix.",
+      "human_decision_required": "A qualified Quran/tajweed reviewer signs off on the pinned dataset; licence for the en.sahih translation."
+    }
+  ],
+  "final_gates": {
+    "commit": "c652212",
+    "lint_errors": 0,
+    "tsc": "exit 0",
+    "unit": "38/38",
+    "integration": "14/14",
+    "e2e": "69/69 retries=0",
+    "build": "exit 0",
+    "audit_prod": {
+      "critical": 0,
+      "high": 4,
+      "moderate": 6,
+      "low": 1
+    }
+  }
+}

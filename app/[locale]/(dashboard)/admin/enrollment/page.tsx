@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { getAllApplications } from "@/server/services/enrollment";
 import { reviewApplicationAction } from "@/server/actions/enrollment";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -22,7 +22,7 @@ export default async function AdminEnrollmentPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  await requireApprovedUser();
+  await requireRole(["admin"]);
 
   const t = await getTranslations("admin.enrollment");
   const tCommon = await getTranslations("common");

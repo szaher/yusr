@@ -1,0 +1,27 @@
+commit c652212
+├ ƒ /[locale]/student/notifications/preferences
+├ ƒ /[locale]/student/profile
+├ ƒ /[locale]/student/progress
+├ ƒ /[locale]/student/sessions
+├ ƒ /[locale]/student/sessions/[id]
+├ ƒ /[locale]/student/tickets
+├ ƒ /[locale]/student/tickets/[ticketId]
+├ ƒ /[locale]/support/dashboard
+├ ƒ /[locale]/support/notifications
+├ ƒ /[locale]/support/tickets
+├ ƒ /[locale]/support/tickets/[ticketId]
+├ ƒ /api/auth/[...nextauth]
+├ ƒ /api/export/attendance
+├ ƒ /api/export/progress
+├ ƒ /api/export/users
+├ ƒ /api/files/audio/[...path]
+├ ƒ /api/health
+├ ƒ /api/push/subscribe
+├ ƒ /api/push/unsubscribe
+├ ƒ /api/upload/audio
+├ ○ /manifest.webmanifest
+└ ƒ /offline
+ƒ Proxy (Middleware)
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+exit 0

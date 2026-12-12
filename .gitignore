@@ -57,3 +57,7 @@ public/swe-worker-*.js
 
 # Uploaded files
 uploads/
+
+# Local AI tooling state
+.claude/
+.serena/

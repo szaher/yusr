@@ -1,0 +1,18 @@
+     × grades an attempt with an unanswered RECITATION question 233ms
+     × rejects a second submission when maxAttempts=1 and keeps one row 42ms
+     × 2-of-4 pool answered fully correctly scores 100% and passes 34ms
+     × ignores answers to pool questions that were not drawn 24ms
+     × rejects a score above the question's points and leaves the attempt SUBMITTED 33ms
+     × starts the timer when the questions are first shown 15ms
+     × rejects a save after the time limit and finalises the attempt for grading 20ms
+     × finalises an abandoned expired attempt when it is next accessed 16ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+PrismaClientKnownRequestError: 
+AssertionError: promise resolved "{ …(13) }" instead of rejecting
+AssertionError: expected 50 to be 100 // Object.is equality
+AssertionError: expected 1 to be +0 // Object.is equality
+AssertionError: promise resolved "undefined" instead of rejecting
+AssertionError: expected 'NOT_STARTED' to be 'IN_PROGRESS' // Object.is equality
+AssertionError: expected 'IN_PROGRESS' to be 'SUBMITTED' // Object.is equality
+AssertionError: expected 'NOT_STARTED' to be 'SUBMITTED' // Object.is equality
+      Tests  8 failed | 1 passed (9)

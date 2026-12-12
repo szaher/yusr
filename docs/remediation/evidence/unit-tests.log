@@ -1,0 +1,28 @@
+ ✓ server/lib/__tests__/audio-file.test.ts > detectAudioType > recognises the supported containers by magic bytes 1ms
+ ✓ server/lib/__tests__/audio-file.test.ts > detectAudioType > rejects non-audio content even if named .mp3 0ms
+ ✓ server/lib/__tests__/audio-file.test.ts > isInsideDir > accepts files under the directory 0ms
+ ✓ server/lib/__tests__/audio-file.test.ts > isInsideDir > rejects traversal, the directory itself and sibling prefixes 0ms
+ ✓ server/services/__tests__/exam-scoring.test.ts > servedQuestions > uses the stored draw order for pooled attempts 1ms
+ ✓ server/services/__tests__/exam-scoring.test.ts > servedQuestions > falls back to the whole template without a draw 0ms
+ ✓ server/services/__tests__/exam-scoring.test.ts > servedQuestions > ignores ids that are not in the template 0ms
+ ✓ server/services/__tests__/exam-scoring.test.ts > computeResult > 2-of-4 pool answered fully correctly scores 100% and passes (F-06) 0ms
+ ✓ server/services/__tests__/exam-scoring.test.ts > computeResult > counts only served questions 0ms
+ ✓ server/services/__tests__/exam-scoring.test.ts > computeResult > treats ungraded answers as zero and passes exactly at the threshold 0ms
+ ✓ server/services/__tests__/exam-scoring.test.ts > computeResult > returns 0% for an attempt with no points 0ms
+ ✓ server/services/__tests__/exam-scoring.test.ts > validateGrades (F-08) > accepts scores within 0..points 0ms
+ ✓ server/services/__tests__/exam-scoring.test.ts > validateGrades (F-08) > rejects a score above the question's points 0ms
+ ✓ server/services/__tests__/exam-scoring.test.ts > validateGrades (F-08) > rejects negative, NaN and non-numeric scores 0ms
+ ✓ server/services/__tests__/exam-scoring.test.ts > validateGrades (F-08) > rejects grades for questions not served in the attempt 0ms
+ ✓ server/permissions/__tests__/check.test.ts > hasPermission > returns true when role has the permission 1ms
+ ✓ server/permissions/__tests__/check.test.ts > hasPermission > returns false when role lacks the permission and no override 0ms
+ ✓ server/permissions/__tests__/check.test.ts > hasPermission > override granted=true overrides role denial 0ms
+ ✓ server/permissions/__tests__/check.test.ts > hasPermission > override granted=false overrides role permission 0ms
+ ✓ server/permissions/__tests__/check.test.ts > hasPermission > returns no permissions for an unknown user 0ms
+ ✓ server/lib/__tests__/rate-limit.test.ts > clientIpFromHeaders > ignores a client-supplied left-most X-Forwarded-For entry 1ms
+ ✓ server/lib/__tests__/rate-limit.test.ts > clientIpFromHeaders > honours TRUSTED_PROXY_HOPS for chained proxies 0ms
+ ✓ server/lib/__tests__/rate-limit.test.ts > clientIpFromHeaders > falls back to X-Real-IP, then unknown 0ms
+ ✓ server/lib/__tests__/rate-limit.test.ts > rateLimit > rejects the 6th attempt within the window 0ms
+ ✓ server/lib/__tests__/rate-limit.test.ts > loginAttemptsPerMinute > defaults to 5 and ignores invalid values 0ms
+ ✓ server/lib/__tests__/rate-limit.test.ts > loginAttemptsPerMinute > accepts a positive override (used by E2E) 0ms
+ Test Files  4 passed (4)
+      Tests  26 passed (26)

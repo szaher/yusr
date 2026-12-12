@@ -1,0 +1,115 @@
+▲ Next.js 16.2.6 (webpack)
+
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+  Creating an optimized production build ...
+✓ (serwist) Bundling the service worker script with the URL '/sw.js' and the scope '/'...
+✓ Compiled successfully in 24.1s
+  Running TypeScript ...
+  Finished TypeScript in 5.7s ...
+  Collecting page data using 11 workers ...
+  Generating static pages using 11 workers (0/130) ...
+  Generating static pages using 11 workers (32/130) 
+  Generating static pages using 11 workers (64/130) 
+  Generating static pages using 11 workers (97/130) 
+✓ Generating static pages using 11 workers (130/130) in 376ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /_not-found
+├ ƒ /[locale]
+├ ƒ /[locale]/admin/announcements
+├ ƒ /[locale]/admin/assignments
+├ ƒ /[locale]/admin/assignments/[id]
+├ ƒ /[locale]/admin/attendance
+├ ƒ /[locale]/admin/audit-logs
+├ ƒ /[locale]/admin/classes
+├ ƒ /[locale]/admin/dashboard
+├ ƒ /[locale]/admin/enrollment
+├ ƒ /[locale]/admin/exams
+├ ƒ /[locale]/admin/exams/[examId]
+├ ƒ /[locale]/admin/exams/results
+├ ƒ /[locale]/admin/feature-flags
+├ ƒ /[locale]/admin/groups
+├ ƒ /[locale]/admin/leave-requests
+├ ƒ /[locale]/admin/levels
+├ ƒ /[locale]/admin/notifications
+├ ƒ /[locale]/admin/progress
+├ ƒ /[locale]/admin/sessions
+├ ƒ /[locale]/admin/settings
+├ ƒ /[locale]/admin/settings/plan-templates
+├ ƒ /[locale]/admin/settings/tajweed-categories
+├ ƒ /[locale]/admin/tickets
+├ ƒ /[locale]/admin/tickets/[ticketId]
+├ ƒ /[locale]/admin/users
+├ ƒ /[locale]/enrollment-closed
+├ ƒ /[locale]/forgot-password
+├ ƒ /[locale]/login
+├ ƒ /[locale]/moderator/announcements
+├ ƒ /[locale]/moderator/assignments
+├ ƒ /[locale]/moderator/assignments/[id]
+├ ƒ /[locale]/moderator/attendance
+├ ƒ /[locale]/moderator/attendance/[studentId]
+├ ƒ /[locale]/moderator/calendar
+├ ƒ /[locale]/moderator/dashboard
+├ ƒ /[locale]/moderator/exams
+├ ƒ /[locale]/moderator/exams/[instanceId]
+├ ƒ /[locale]/moderator/exams/[instanceId]/grade/[submissionId]
+├ ƒ /[locale]/moderator/groups
+├ ƒ /[locale]/moderator/leave-requests
+├ ƒ /[locale]/moderator/memorization
+├ ƒ /[locale]/moderator/memorization/[studentId]
+├ ƒ /[locale]/moderator/memorization/[studentId]/review
+├ ƒ /[locale]/moderator/memorization/[studentId]/review/[reviewId]
+├ ƒ /[locale]/moderator/notifications
+├ ƒ /[locale]/moderator/progress
+├ ƒ /[locale]/moderator/progress/[studentId]
+├ ƒ /[locale]/moderator/sessions
+├ ƒ /[locale]/moderator/sessions/[id]
+├ ƒ /[locale]/moderator/students
+├ ƒ /[locale]/quran
+├ ƒ /[locale]/quran/explorer
+├ ƒ /[locale]/register
+├ ƒ /[locale]/reset-password/[token]
+├ ƒ /[locale]/student/announcements
+├ ƒ /[locale]/student/assignments
+├ ƒ /[locale]/student/assignments/[id]
+├ ƒ /[locale]/student/attendance
+├ ƒ /[locale]/student/calendar
+├ ƒ /[locale]/student/dashboard
+├ ƒ /[locale]/student/exams
+├ ƒ /[locale]/student/exams/[instanceId]
+├ ƒ /[locale]/student/grades
+├ ƒ /[locale]/student/leave-requests
+├ ƒ /[locale]/student/memorization
+├ ƒ /[locale]/student/notifications
+├ ƒ /[locale]/student/notifications/preferences
+├ ƒ /[locale]/student/profile
+├ ƒ /[locale]/student/progress
+├ ƒ /[locale]/student/sessions
+├ ƒ /[locale]/student/sessions/[id]
+├ ƒ /[locale]/student/tickets
+├ ƒ /[locale]/student/tickets/[ticketId]
+├ ƒ /[locale]/support/dashboard
+├ ƒ /[locale]/support/notifications
+├ ƒ /[locale]/support/tickets
+├ ƒ /[locale]/support/tickets/[ticketId]
+├ ƒ /api/auth/[...nextauth]
+├ ƒ /api/export/attendance
+├ ƒ /api/export/progress
+├ ƒ /api/export/users
+├ ƒ /api/files/audio/[...path]
+├ ƒ /api/health
+├ ƒ /api/push/subscribe
+├ ƒ /api/push/unsubscribe
+├ ƒ /api/upload/audio
+├ ○ /manifest.webmanifest
+└ ƒ /offline
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+exit 0

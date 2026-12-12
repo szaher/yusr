@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { requirePermission } from "@/server/permissions";
 import { PERMISSIONS } from "@/lib/constants/permissions";
 import { getModeratorLeaveRequests } from "@/server/services/leave-request";
@@ -38,7 +38,7 @@ export default async function ModeratorLeaveRequestsPage({
   const { locale } = await params;
   const { filter } = await searchParams;
   setRequestLocale(locale);
-  const session = await requireApprovedUser();
+  const session = await requireRole(["moderator", "admin"]);
   await requirePermission(PERMISSIONS.LEAVE_REQUESTS_REVIEW);
 
   const enabled = await isFeatureEnabled("leave_requests");

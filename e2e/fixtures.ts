@@ -7,8 +7,7 @@ function cuid(): string {
   return "c" + randomBytes(12).toString("hex");
 }
 
-const TEST_DATABASE_URL =
-  "postgresql://yusr:yusr@localhost:5432/yusr_test";
+import { TEST_DATABASE_URL } from "./test-env";
 
 type Role = "admin" | "moderator" | "student" | "support";
 
@@ -24,9 +23,9 @@ export class TestDb {
     this.pool = new pg.Pool({ connectionString: TEST_DATABASE_URL });
   }
 
-  async query<T extends pg.QueryResultRow = any>(
+  async query<T extends pg.QueryResultRow = pg.QueryResultRow>(
     text: string,
-    params?: any[]
+    params?: unknown[]
   ): Promise<pg.QueryResult<T>> {
     return this.pool.query<T>(text, params);
   }
@@ -113,7 +112,7 @@ export class TestDb {
     );
   }
 
-  async deleteByQuery(table: string, where: string, params: any[]): Promise<void> {
+  async deleteByQuery(table: string, where: string, params: unknown[]): Promise<void> {
     await this.query(`DELETE FROM "${table}" WHERE ${where}`, params).catch(() => {});
   }
 
@@ -127,13 +126,13 @@ export async function hashPassword(password: string): Promise<string> {
 }
 
 export const test = base.extend<TestFixtures>({
-  db: async ({}, use) => {
+  db: async ({}, provide) => {
     const db = new TestDb();
-    await use(db);
+    await provide(db);
     await db.end();
   },
 
-  loginAs: async ({ db }, use) => {
+  loginAs: async ({ db }, provide) => {
     const createdUserIds: string[] = [];
 
     const loginAs = async (page: Page, role: Role): Promise<Page> => {
@@ -165,12 +164,24 @@ export const test = base.extend<TestFixtures>({
       return page;
     };
 
-    await use(loginAs);
+    await provide(loginAs);
 
     for (const id of createdUserIds) {
       await db.deleteUser(id);
     }
   },
 });
+
+/** Logs in through the UI with existing (seeded, synthetic) credentials. */
+export async function loginWith(page: Page, email: string, password: string) {
+  await page.goto("/ar/login");
+  await page.locator("#email").fill(email);
+  await page.locator("#password").fill(password);
+  await page.getByRole("button", { name: /تسجيل الدخول/ }).click();
+  await page.waitForURL((url) => !url.pathname.includes("/login"), {
+    timeout: 15000,
+  });
+  return page;
+}
 
 export { expect } from "@playwright/test";

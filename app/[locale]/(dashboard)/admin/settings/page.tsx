@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import { updateEnrollmentStateAction } from "@/server/actions/enrollment";
 
@@ -20,7 +20,7 @@ export default async function AdminSettingsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  await requireApprovedUser();
+  await requireRole(["admin"]);
 
   const t = await getTranslations("admin.settings");
   const enrollmentSetting = await db.systemSetting.findUnique({

@@ -40,7 +40,7 @@ test.describe("Student sessions", () => {
       const pageContent = page.locator("main");
 
       await expect(
-        heading.or(emptyState).or(pageContent)
+        heading.or(emptyState).or(pageContent).first()
       ).toBeVisible();
     } finally {
       await db.deleteUser(userId);

@@ -2,17 +2,22 @@ import { chromium, type FullConfig } from "@playwright/test";
 import { execSync } from "child_process";
 import * as path from "path";
 
-const TEST_DATABASE_URL =
-  "postgresql://yusr:yusr@localhost:5432/yusr_test";
+import {
+  TEST_DATABASE_URL,
+  E2E_BASE_URL,
+  assertDisposableTestDatabase,
+} from "./test-env";
 
 export default async function globalSetup(_config: FullConfig) {
+  assertDisposableTestDatabase();
+
   // Point Prisma commands at the test database
   process.env.DATABASE_URL = TEST_DATABASE_URL;
 
   const rootDir = path.resolve(__dirname, "..");
 
-  // Reset and sync the test database schema
-  execSync("npx prisma db push --force-reset", {
+  // Reset the disposable test database and apply the versioned migrations
+  execSync("npx prisma migrate reset --force", {
     cwd: rootDir,
     stdio: "inherit",
     env: {
@@ -22,13 +27,16 @@ export default async function globalSetup(_config: FullConfig) {
     },
   });
 
-  // Seed the test database
+  // Seed the test database: E2E-only admin plus the basic demo accounts
   execSync("npx prisma db seed", {
     cwd: rootDir,
     stdio: "inherit",
     env: {
       ...process.env,
       DATABASE_URL: TEST_DATABASE_URL,
+      ADMIN_EMAIL: "admin@yusr.academy",
+      ADMIN_PASSWORD: "admin123456",
+      SEED_DEMO_DATA: "basic",
       PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION: "yes",
     },
   });
@@ -38,7 +46,7 @@ export default async function globalSetup(_config: FullConfig) {
   const context = await browser.newContext();
   const page = await context.newPage();
 
-  await page.goto("http://localhost:3000/ar/login", {
+  await page.goto(`${E2E_BASE_URL}/ar/login`, {
     waitUntil: "networkidle",
     timeout: 60000,
   });

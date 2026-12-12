@@ -11,8 +11,8 @@ test.describe.serial("Admin organization management (levels, classes, groups)", 
     });
 
     // Fill the create level form
-    await page.locator("#nameAr").fill("المستوى الأول");
-    await page.locator("#nameEn").fill("Level One");
+    await page.locator("#nameAr").fill("مستوى اختبار E2E");
+    await page.locator("#nameEn").fill("E2E Test Level");
 
     // Submit the form
     await Promise.all([
@@ -25,10 +25,10 @@ test.describe.serial("Admin organization management (levels, classes, groups)", 
     await page.waitForLoadState("networkidle");
 
     // Verify the level appears in the table
-    await expect(page.getByText("المستوى الأول")).toBeVisible({
+    await expect(page.getByText("مستوى اختبار E2E")).toBeVisible({
       timeout: 10000,
     });
-    await expect(page.getByText("Level One")).toBeVisible();
+    await expect(page.getByText("E2E Test Level")).toBeVisible();
   });
 
   test("create class under level", async ({ page }) => {
@@ -40,7 +40,7 @@ test.describe.serial("Admin organization management (levels, classes, groups)", 
 
     // Fill the create class form
     await page.locator("#name").fill("الفصل أ");
-    await page.locator("#levelId").selectOption({ label: "المستوى الأول" });
+    await page.locator("#levelId").selectOption({ label: "مستوى اختبار E2E" });
 
     // Submit the form
     await Promise.all([
@@ -57,7 +57,7 @@ test.describe.serial("Admin organization management (levels, classes, groups)", 
       timeout: 10000,
     });
     await expect(
-      page.locator("tr", { hasText: "الفصل أ" }).getByText("المستوى الأول")
+      page.locator("tr", { hasText: "الفصل أ" }).getByText("مستوى اختبار E2E")
     ).toBeVisible();
   });
 
@@ -149,7 +149,7 @@ test.describe.serial("Admin organization management (levels, classes, groups)", 
     // Delete in reverse dependency order: groups -> classes -> levels
     await db.deleteByQuery("Group", `name IN ($1, $2)`, ["مجموعة 1", "مجموعة 2"]);
     await db.deleteByQuery("Class", `name = $1`, ["الفصل أ"]);
-    await db.deleteByQuery("Level", `"nameAr" = $1`, ["المستوى الأول"]);
+    await db.deleteByQuery("Level", `"nameAr" = $1`, ["مستوى اختبار E2E"]);
 
     // Clean up the moderator user
     if (modUserId) {

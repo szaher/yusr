@@ -1,7 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const TEST_DATABASE_URL =
-  "postgresql://yusr:yusr@localhost:5432/yusr_test";
+import { TEST_DATABASE_URL, E2E_BASE_URL, E2E_PORT } from "./e2e/test-env";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -15,7 +14,7 @@ export default defineConfig({
   globalTeardown: "./e2e/global-teardown.ts",
 
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: E2E_BASE_URL,
     locale: "ar",
     trace: "on-first-retry",
   },
@@ -31,12 +30,17 @@ export default defineConfig({
   ],
 
   webServer: {
-    command: "pnpm dev",
-    url: "http://localhost:3000",
+    command: `pnpm exec next dev --turbopack --port ${E2E_PORT}`,
+    // Health endpoint: the landing page needs seeded tables, which global
+    // setup creates only after the server is up.
+    url: `${E2E_BASE_URL}/api/health`,
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
     env: {
       DATABASE_URL: TEST_DATABASE_URL,
+      // Every spec logs in from 127.0.0.1; the production default (5/min)
+      // would throttle the suite. Covered by server/lib/__tests__/rate-limit.test.ts.
+      LOGIN_RATE_LIMIT_PER_MINUTE: "1000",
     },
   },
 });

@@ -1,5 +1,6 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { canAccessAssignment } from "@/server/permissions/ownership";
+import { requireRole } from "@/server/auth/session";
 import { getAssignmentDetail } from "@/server/services/assignment";
 import { deleteAssignmentAction } from "@/server/actions/assignment";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,13 +22,13 @@ export default async function ModeratorAssignmentDetailPage({
 }) {
   const { locale, id } = await params;
   setRequestLocale(locale);
-  await requireApprovedUser();
+  const session = await requireRole(["moderator", "admin"]);
 
   const t = await getTranslations("assignments");
 
   const assignment = await getAssignmentDetail(id);
 
-  if (!assignment) {
+  if (!assignment || !(await canAccessAssignment(session.user, assignment))) {
     notFound();
   }
 

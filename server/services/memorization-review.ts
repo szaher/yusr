@@ -141,6 +141,7 @@ export async function getReviewDetail(reviewId: string) {
   return db.memorizationReview.findUnique({
     where: { id: reviewId },
     include: {
+      plan: { select: { studentId: true } },
       fromSurah: { select: { nameAr: true, nameEn: true } },
       toSurah: { select: { nameAr: true, nameEn: true } },
       nextFromSurah: { select: { nameAr: true, nameEn: true } },

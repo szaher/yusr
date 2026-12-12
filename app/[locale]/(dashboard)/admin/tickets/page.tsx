@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { requirePermission } from "@/server/permissions";
 import { PERMISSIONS } from "@/lib/constants/permissions";
 import { getAllTickets } from "@/server/services/support-ticket";
@@ -34,7 +34,7 @@ export default async function AdminTicketsPage({
   const { locale } = await params;
   const { filter } = await searchParams;
   setRequestLocale(locale);
-  await requireApprovedUser();
+  await requireRole(["admin"]);
   await requirePermission(PERMISSIONS.SUPPORT_TICKETS_VIEW_ALL);
 
   const enabled = await isFeatureEnabled("support_tickets");

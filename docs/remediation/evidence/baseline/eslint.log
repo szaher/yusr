@@ -1,0 +1,152 @@
+
+<repo>/app/[locale]/(dashboard)/admin/sessions/page.tsx
+   54:42  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  122:61  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+<repo>/app/[locale]/(dashboard)/admin/settings/tajweed-categories/page.tsx
+  31:7  warning  'updateCategory' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+<repo>/app/[locale]/(dashboard)/moderator/leave-requests/page.tsx
+  10:3  warning  'Card' is defined but never used         @typescript-eslint/no-unused-vars
+  11:3  warning  'CardContent' is defined but never used  @typescript-eslint/no-unused-vars
+
+<repo>/app/[locale]/(dashboard)/moderator/memorization/page.tsx
+  13:10  warning  'Card' is defined but never used         @typescript-eslint/no-unused-vars
+  13:16  warning  'CardContent' is defined but never used  @typescript-eslint/no-unused-vars
+
+<repo>/app/[locale]/(dashboard)/moderator/sessions/[id]/page.tsx
+  41:25  warning  'surahs' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+<repo>/app/[locale]/(dashboard)/student/grades/page.tsx
+   78:68  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  127:68  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+<repo>/app/[locale]/(dashboard)/student/memorization/page.tsx
+   23:10  warning  'Label' is defined but never used                  @typescript-eslint/no-unused-vars
+  125:9   warning  'completedJuz' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+<repo>/app/[locale]/(dashboard)/student/notifications/preferences/page.tsx
+  6:29  warning  'CardHeader' is defined but never used  @typescript-eslint/no-unused-vars
+  6:41  warning  'CardTitle' is defined but never used   @typescript-eslint/no-unused-vars
+
+<repo>/app/[locale]/(dashboard)/student/sessions/[id]/page.tsx
+  82:61  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  91:67  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+<repo>/app/[locale]/(dashboard)/student/sessions/page.tsx
+  101:64  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  153:70  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+<repo>/components/layout/theme-toggle.tsx
+  12:19  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+<repo>/components/layout/theme-toggle.tsx:12:19
+  10 |   const [mounted, setMounted] = useState(false);
+  11 |
+> 12 |   useEffect(() => setMounted(true), []);
+     |                   ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  13 |
+  14 |   if (!mounted) {
+  15 |     return <Button variant="ghost" size="icon-sm" className="opacity-0" aria-hidden />;  react-hooks/set-state-in-effect
+
+<repo>/components/memorization/plan-template-form.tsx
+  51:10  warning  'state' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+<repo>/components/pwa/push-subscription.tsx
+  28:7  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+<repo>/components/pwa/push-subscription.tsx:28:7
+  26 |     if (Notification.permission === "denied") return;
+  27 |     if (Notification.permission === "granted") {
+> 28 |       setSubscribed(true);
+     |       ^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  29 |       return;
+  30 |     }
+  31 |  react-hooks/set-state-in-effect
+
+<repo>/components/quran/mushaf-page.tsx
+  41:3  warning  'locale' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+<repo>/components/quran/quran-explorer.tsx
+  106:5  error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+<repo>/components/quran/quran-explorer.tsx:106:5
+  104 |     const tr = saved.translation ?? startTranslation;
+  105 |
+> 106 |     setSurah(s);
+      |     ^^^^^^^^ Avoid calling setState() directly within an effect
+  107 |     setAyah(a);
+  108 |     setReciter(r);
+  109 |     setMushaf(m);  react-hooks/set-state-in-effect
+  113:6  warning  React Hook useEffect has missing dependencies: 'hasInitialProps', 'locale', 'startAyah', 'startMushaf', 'startReciter', 'startSurah', and 'startTranslation'. Either include them or remove the dependency array                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         react-hooks/exhaustive-deps
+
+<repo>/e2e/fixtures.ts
+   27:45  error  Unexpected any. Specify a different type                                                                                                                                                                                                  @typescript-eslint/no-explicit-any
+   29:14  error  Unexpected any. Specify a different type                                                                                                                                                                                                  @typescript-eslint/no-explicit-any
+  116:61  error  Unexpected any. Specify a different type                                                                                                                                                                                                  @typescript-eslint/no-explicit-any
+  132:11  error  React Hook "use" is called in function "db" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use"       react-hooks/rules-of-hooks
+  168:11  error  React Hook "use" is called in function "loginAs" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word "use"  react-hooks/rules-of-hooks
+
+<repo>/e2e/global-setup.ts
+   8:43  warning  '_config' is defined but never used           @typescript-eslint/no-unused-vars
+  61:11  warning  'content' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+<repo>/e2e/global-teardown.ts
+  3:46  warning  '_config' is defined but never used  @typescript-eslint/no-unused-vars
+
+<repo>/prisma/demo-seed.ts
+    2:10  warning  'Prisma' is defined but never used  @typescript-eslint/no-unused-vars
+  115:50  warning  'ayah' is defined but never used    @typescript-eslint/no-unused-vars
+
+<repo>/server/permissions/__tests__/check.test.ts
+  31:10  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  35:10  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  48:10  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  62:10  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  67:10  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  78:10  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  82:10  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  86:10  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+<repo>/server/permissions/check.ts
+  33:12  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+<repo>/server/services/attendance.ts
+  193:9  warning  'counts' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+<repo>/server/services/enrollment.ts
+  105:53  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+<repo>/server/services/exam.ts
+  197:16  warning  'recalculateTotalPoints' is defined but never used                                                          @typescript-eslint/no-unused-vars
+  336:5   warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-unsafe-assignment')
+  337:39  error    Unexpected any. Specify a different type                                                                    @typescript-eslint/no-explicit-any
+
+<repo>/server/services/session.ts
+    3:54  warning  'ReviewRangeInput' is defined but never used  @typescript-eslint/no-unused-vars
+  222:3   warning  'actorId' is defined but never used           @typescript-eslint/no-unused-vars
+
+<repo>/server/services/user.ts
+  117:38  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+✖ 51 problems (28 errors, 23 warnings)
+  0 errors and 1 warning potentially fixable with the `--fix` option.
+

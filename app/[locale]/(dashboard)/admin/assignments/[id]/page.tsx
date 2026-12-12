@@ -1,4 +1,4 @@
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { getTranslations } from "next-intl/server";
 import { getAssignmentDetail } from "@/server/services/assignment";
 import { deleteAssignmentAction } from "@/server/actions/assignment";
@@ -19,7 +19,7 @@ export default async function AdminAssignmentDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await requireApprovedUser();
+  await requireRole(["admin"]);
   const { id } = await params;
   const t = await getTranslations("assignments");
 

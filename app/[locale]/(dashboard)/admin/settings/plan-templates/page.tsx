@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { requirePermission } from "@/server/permissions";
 import { PERMISSIONS } from "@/lib/constants/permissions";
 import { isFeatureEnabled } from "@/server/services/feature-flag";
@@ -30,7 +30,7 @@ export default async function PlanTemplatesPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  await requireApprovedUser();
+  await requireRole(["admin"]);
   await requirePermission(PERMISSIONS.MEMORIZATION_MANAGE);
 
   const enabled = await isFeatureEnabled("memorization_plan_templates");

@@ -1,6 +1,6 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { auth } from "@/server/auth/config";
-import { redirect, notFound } from "next/navigation";
+import { requireRole } from "@/server/auth/session";
+import { notFound } from "next/navigation";
 import { getStudentAssignmentDetail } from "@/server/services/assignment";
 import {
   Card, CardContent, CardHeader, CardTitle,
@@ -18,12 +18,11 @@ export default async function StudentAssignmentDetailPage({
   const { locale, id } = await params;
   setRequestLocale(locale);
 
-  const session = await auth();
-  if (!session?.user) redirect(`/${locale}/login`);
+  const session = await requireRole(["student"]);
 
   const t = await getTranslations("assignments");
   const tExplorer = await getTranslations("quranExplorer");
-  const sa = await getStudentAssignmentDetail(id);
+  const sa = await getStudentAssignmentDetail(id, session.user.id);
   if (!sa) notFound();
 
   const a = sa.assignment;

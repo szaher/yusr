@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { getActiveAnnouncementsForUser } from "@/server/services/announcement";
 
 export default async function SupportDashboardPage({
@@ -9,7 +9,7 @@ export default async function SupportDashboardPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const session = await requireApprovedUser();
+  const session = await requireRole(["support", "admin"]);
 
   const t = await getTranslations("supportTickets");
   const announcements = await getActiveAnnouncementsForUser(session.user.id);

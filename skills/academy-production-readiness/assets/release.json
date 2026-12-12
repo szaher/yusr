@@ -1,0 +1,51 @@
+{
+  "release": "",
+  "gates": {
+    "access": [
+      "UNKNOWN",
+      ""
+    ],
+    "ai": [
+      "UNKNOWN",
+      ""
+    ],
+    "assessment": [
+      "UNKNOWN",
+      ""
+    ],
+    "build": [
+      "UNKNOWN",
+      ""
+    ],
+    "curriculum": [
+      "UNKNOWN",
+      ""
+    ],
+    "dependencies": [
+      "UNKNOWN",
+      ""
+    ],
+    "journeys": [
+      "UNKNOWN",
+      ""
+    ],
+    "operations": [
+      "UNKNOWN",
+      ""
+    ],
+    "payments": [
+      "UNKNOWN",
+      ""
+    ],
+    "privacy": [
+      "UNKNOWN",
+      ""
+    ],
+    "records": [
+      "UNKNOWN",
+      ""
+    ]
+  },
+  "scores": [],
+  "findings": []
+}
