@@ -7,8 +7,7 @@ function cuid(): string {
   return "c" + randomBytes(12).toString("hex");
 }
 
-const TEST_DATABASE_URL =
-  "postgresql://yusr:yusr@localhost:5432/yusr_test";
+import { TEST_DATABASE_URL } from "./test-env";
 
 type Role = "admin" | "moderator" | "student" | "support";
 

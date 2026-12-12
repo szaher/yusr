@@ -1,0 +1,33 @@
+{
+  "T1_recitation_grading": {
+    "result": "THREW",
+    "code": "P2025",
+    "statusAfter": "SUBMITTED"
+  },
+  "T2_max_attempts_1": {
+    "secondSubmit": "accepted",
+    "attempts": 2,
+    "statuses": [
+      "1:SUBMITTED",
+      "2:SUBMITTED"
+    ]
+  },
+  "T3_pool_scoring": {
+    "drawn": 2,
+    "earned": 2,
+    "expectedPct": 100,
+    "observedPct": 50,
+    "passed": false,
+    "passingScore": 60
+  },
+  "T4_score_bounds": {
+    "questionPoints": 1,
+    "enteredScore": 5,
+    "observedPct": 500,
+    "passed": true
+  },
+  "T5_timer_start": {
+    "statusAfterView": "NOT_STARTED",
+    "startedAtAfterView": null
+  }
+}

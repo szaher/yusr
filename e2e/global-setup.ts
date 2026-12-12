@@ -2,10 +2,15 @@ import { chromium, type FullConfig } from "@playwright/test";
 import { execSync } from "child_process";
 import * as path from "path";
 
-const TEST_DATABASE_URL =
-  "postgresql://yusr:yusr@localhost:5432/yusr_test";
+import {
+  TEST_DATABASE_URL,
+  E2E_BASE_URL,
+  assertDisposableTestDatabase,
+} from "./test-env";
 
 export default async function globalSetup(_config: FullConfig) {
+  assertDisposableTestDatabase();
+
   // Point Prisma commands at the test database
   process.env.DATABASE_URL = TEST_DATABASE_URL;
 
@@ -38,7 +43,7 @@ export default async function globalSetup(_config: FullConfig) {
   const context = await browser.newContext();
   const page = await context.newPage();
 
-  await page.goto("http://localhost:3000/ar/login", {
+  await page.goto(`${E2E_BASE_URL}/ar/login`, {
     waitUntil: "networkidle",
     timeout: 60000,
   });

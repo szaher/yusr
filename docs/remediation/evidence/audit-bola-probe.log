@@ -1,0 +1,10 @@
+fixtures: victim uid/sp present=yes sa=no review=no
+login student2@yusr.academy: ok
+student2 views victim attendance (moderator page) -> HTTP 200, victim-marker-occurrences=1
+student2 views victim memorization (moderator page) -> HTTP 200, victim-marker-occurrences=0
+control: student2 views admin users page -> HTTP 200, victim-marker-occurrences=2
+anonymous audio fetch -> 200 public, max-age=31536000, immutable
+login pending@yusr.academy: ok
+pending-account upload (empty file) -> HTTP 200
+login admin@yusr.academy: ok
+csv rows with unescaped leading = : 0

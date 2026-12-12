@@ -1,0 +1,124 @@
+{
+  "release": "yusr code 6654c6705488028a4acde365b4eb56851e62b0e6 (main, clean tracked tree); content: prisma/data/quran-ayah-text.json @ same commit (quran-uthmani + en.sahih via api.alquran.cloud, no approved manifest)",
+  "gates": {
+    "access": [
+      "FAIL",
+      "report.md#F-03 F-04 F-16; bola-probe.log (student reads /admin/users, /admin/enrollment, /admin/audit-logs, /moderator/attendance/<id>)"
+    ],
+    "ai": [
+      "NA",
+      "No AI/LLM features: no provider SDKs or model calls in package.json, server/, app/"
+    ],
+    "assessment": [
+      "FAIL",
+      "report.md#F-02 F-05 F-06 F-07 F-08; audit-verify/exam-verify.ts output T1-T5"
+    ],
+    "build": [
+      "FAIL",
+      "report.md#F-09; tsc exit 2 (12 errors), eslint exit 1 (28 errors), vitest exit 1 (0/4 unit pass), e2e 38 pass/13 fail/6 skip/1 flaky, build exit 0"
+    ],
+    "curriculum": [
+      "UNKNOWN",
+      "No approved manifest or subject-expert sign-off; mechanical integrity check only (report.md Content review)"
+    ],
+    "dependencies": [
+      "FAIL",
+      "report.md#F-10; pnpm audit 10 critical/55 high; next 16.2.6 < 16.4.5, next-auth beta.31 < beta.32"
+    ],
+    "journeys": [
+      "FAIL",
+      "report.md#F-12 password recovery has no delivery channel; a11y/mobile not reviewed"
+    ],
+    "operations": [
+      "FAIL",
+      "report.md#F-01 F-13; no migrations, db push --accept-data-loss, no upload volume, no restore rehearsal"
+    ],
+    "payments": [
+      "NA",
+      "No payment provider, checkout, or entitlement code in repository"
+    ],
+    "privacy": [
+      "FAIL",
+      "report.md#F-03 F-14; unauthenticated audio route, no privacy policy/retention/deletion"
+    ],
+    "records": [
+      "FAIL",
+      "report.md#F-01 schema push with data loss flag on every start; F-13 audio not persisted"
+    ]
+  },
+  "scores": [],
+  "findings": [
+    {
+      "id": "F-01",
+      "priority": "P0"
+    },
+    {
+      "id": "F-02",
+      "priority": "P0"
+    },
+    {
+      "id": "F-03",
+      "priority": "P0"
+    },
+    {
+      "id": "F-15",
+      "priority": "P0"
+    },
+    {
+      "id": "F-04",
+      "priority": "P1"
+    },
+    {
+      "id": "F-05",
+      "priority": "P1"
+    },
+    {
+      "id": "F-06",
+      "priority": "P1"
+    },
+    {
+      "id": "F-09",
+      "priority": "P1"
+    },
+    {
+      "id": "F-10",
+      "priority": "P1"
+    },
+    {
+      "id": "F-12",
+      "priority": "P1"
+    },
+    {
+      "id": "F-13",
+      "priority": "P1"
+    },
+    {
+      "id": "F-14",
+      "priority": "P1"
+    },
+    {
+      "id": "F-07",
+      "priority": "P2"
+    },
+    {
+      "id": "F-08",
+      "priority": "P2"
+    },
+    {
+      "id": "F-11",
+      "priority": "P2"
+    },
+    {
+      "id": "F-16",
+      "priority": "P2"
+    },
+    {
+      "id": "F-17",
+      "priority": "P2"
+    },
+    {
+      "id": "F-18",
+      "priority": "P3"
+    }
+  ]
+}
