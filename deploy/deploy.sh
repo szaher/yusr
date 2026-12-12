@@ -9,7 +9,7 @@
 # only after `nginx -t` passes, and the previous config is restored if not.
 # Nothing belonging to other services on the host is modified.
 #
-# Usage (as root):  ./deploy/deploy.sh --tag v1.4.0 --email ops@example.com
+# Usage (as root):  ./deploy/deploy.sh --tag 1.4.0 --email ops@example.com
 #                   ./deploy/deploy.sh --help
 set -Eeuo pipefail
 umask 027
@@ -60,7 +60,8 @@ usage() {
 Deploy Yusr Academy on this host.
 
 Image (choose one; required on first deploy):
-  --tag TAG            Pull ${IMAGE_REPO}:TAG (a release tag such as v1.4.0)
+  --tag TAG            Pull the image of release TAG (v1.4.0 or 1.4.0; the
+                       registry tag has no "v", e.g. ${IMAGE_REPO}:1.4.0)
   --image REF          Use this image reference (e.g. one loaded with docker load)
   --build DIR          Build the image on this host from a source checkout
                        (needs ~3 GB RAM; prefer building elsewhere + docker load)
@@ -444,7 +445,8 @@ resolve_image() {
   local target current
   current="$(env_get YUSR_IMAGE)"
   if [[ -n "$IMAGE_TAG" ]]; then
-    target="$IMAGE_REPO:$IMAGE_TAG"
+    # release.yml publishes git tag vX.Y.Z as image tag X.Y.Z.
+    target="$IMAGE_REPO:${IMAGE_TAG#v}"
   elif [[ -n "$IMAGE_REF" ]]; then
     target="$IMAGE_REF"
   elif [[ -n "$BUILD_SRC" ]]; then
@@ -462,7 +464,7 @@ resolve_image() {
     if docker image inspect "$target" >/dev/null 2>&1; then ok "image $target already built"
     else docker build --pull -t "$target" "$BUILD_SRC"; fi
   elif ! docker image inspect "$target" >/dev/null 2>&1; then
-    docker pull "$target" || die "cannot pull $target (private registry? run: docker login ghcr.io)"
+    docker pull "$target" || die "cannot pull $target: check the tag exists and its release build has finished (private registry? docker login ghcr.io)"
   fi
 
   # Images from before the remediation synced the schema with --accept-data-loss
@@ -705,7 +707,15 @@ acme_self_test() {
       [[ "$body" == "$token" ]] && break
       sleep 1
     done
-    if [[ "$body" != "$token" ]]; then rm -f "${dir:?}/$token"; die "nginx does not serve the ACME challenge for $n"; fi
+    if [[ "$body" != "$token" ]]; then
+      rm -f "${dir:?}/$token"
+      warn "http://$n/.well-known/acme-challenge/ via 127.0.0.1 answered:"
+      curl -sS -m 5 -o /dev/null -D - --resolve "$n:80:127.0.0.1" "http://$n/.well-known/acme-challenge/$token" 2>&1 \
+        | grep -iE '^(HTTP|server|location)' | sed 's/^/      /' >&2 || true
+      warn "listeners on port 80: $(ss -Hltnp 'sport = :80' 2>/dev/null | awk '{print $4, $6}' | tr '\n' ' ')"
+      warn "servers for this name: $(nginx -T 2>/dev/null | grep -nE "server_name[^;]*\b$n\b" | head -5 | tr '\n' ' ')"
+      die "nginx does not serve the ACME challenge for $n (see the response above)"
+    fi
   done
   rm -f "${dir:?}/$token"
   ok "ACME challenge path served for $(all_names)"
@@ -722,8 +732,10 @@ configure_nginx_and_certs() {
     ok "certificate for $(all_names) is valid; not requesting a new one"
   else
     [[ -n "$LE_EMAIL" ]] || die "a certificate is needed: pass --email for Let's Encrypt"
-    # Serve the ACME challenge before certificates exist (keep a working full config if present).
-    if [[ ! -f "/etc/letsencrypt/live/$SITE_DOMAIN/fullchain.pem" ]]; then
+    # Our full config (if already installed) serves the challenge on port 80.
+    # Otherwise install the HTTP-only bootstrap, even when a certificate exists
+    # that does not cover every name (e.g. one left from earlier hosting).
+    if [[ ! -f "$NGINX_SITE_FILE" ]]; then
       install_nginx_config "$(render_http_only)"
       ok "bootstrap HTTP config active for the ACME challenge"
     fi
