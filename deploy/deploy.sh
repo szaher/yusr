@@ -9,7 +9,7 @@
 # only after `nginx -t` passes, and the previous config is restored if not.
 # Nothing belonging to other services on the host is modified.
 #
-# Usage (as root):  ./deploy/deploy.sh --tag v1.4.0 --email ops@example.com
+# Usage (as root):  ./deploy/deploy.sh --tag 1.4.0 --email ops@example.com
 #                   ./deploy/deploy.sh --help
 set -Eeuo pipefail
 umask 027
@@ -60,7 +60,8 @@ usage() {
 Deploy Yusr Academy on this host.
 
 Image (choose one; required on first deploy):
-  --tag TAG            Pull ${IMAGE_REPO}:TAG (a release tag such as v1.4.0)
+  --tag TAG            Pull the image of release TAG (v1.4.0 or 1.4.0; the
+                       registry tag has no "v", e.g. ${IMAGE_REPO}:1.4.0)
   --image REF          Use this image reference (e.g. one loaded with docker load)
   --build DIR          Build the image on this host from a source checkout
                        (needs ~3 GB RAM; prefer building elsewhere + docker load)
@@ -444,7 +445,8 @@ resolve_image() {
   local target current
   current="$(env_get YUSR_IMAGE)"
   if [[ -n "$IMAGE_TAG" ]]; then
-    target="$IMAGE_REPO:$IMAGE_TAG"
+    # release.yml publishes git tag vX.Y.Z as image tag X.Y.Z.
+    target="$IMAGE_REPO:${IMAGE_TAG#v}"
   elif [[ -n "$IMAGE_REF" ]]; then
     target="$IMAGE_REF"
   elif [[ -n "$BUILD_SRC" ]]; then
@@ -462,7 +464,7 @@ resolve_image() {
     if docker image inspect "$target" >/dev/null 2>&1; then ok "image $target already built"
     else docker build --pull -t "$target" "$BUILD_SRC"; fi
   elif ! docker image inspect "$target" >/dev/null 2>&1; then
-    docker pull "$target" || die "cannot pull $target (private registry? run: docker login ghcr.io)"
+    docker pull "$target" || die "cannot pull $target: check the tag exists and its release build has finished (private registry? docker login ghcr.io)"
   fi
 
   # Images from before the remediation synced the schema with --accept-data-loss

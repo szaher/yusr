@@ -30,7 +30,7 @@ It also obtains Let's Encrypt certificates and configures nginx. It is written f
 ## Choosing the image
 Images from before the remediation are refused, because they ran `db push --accept-data-loss` and seeded published passwords. `:latest` is refused as well. Use one of these:
 
-1. **A release** (after merging, tag `vX.Y.Z`; `release.yml` publishes it to GHCR): `--tag vX.Y.Z`. If the package is private, run `docker login ghcr.io` first.
+1. **A release:** push a git tag `vX.Y.Z`. `release.yml` publishes it to GHCR as `ghcr.io/szaher/yusr:X.Y.Z`, without the `v`. Wait until the "Release Docker Image" workflow has finished, then use `--tag X.Y.Z` (`--tag vX.Y.Z` also works). The package is public, so no `docker login` is needed.
 2. **Built on your machine and copied over**: the cheapest option for the VPS.
    ```bash
    docker buildx build --platform linux/amd64 -t yusr:2026-12-12 --load .
@@ -52,7 +52,7 @@ Test against the Let's Encrypt staging CA first if you prefer (`--staging`), the
 
 ## Updating
 ```bash
-sudo ./deploy/deploy.sh --tag v1.5.0      # new app version: backs up first, then switches
+sudo ./deploy/deploy.sh --tag 1.5.0       # new app version: backs up first, then switches
 sudo ./deploy/deploy.sh                   # re-apply config / republish the website only
 ```
 Database migrations only move forward. To go back across a migration, restore a backup; see the restore runbook in `docs/technical/deployment.md`.
