@@ -8,6 +8,7 @@ import {
 import { db } from "@/server/db/client";
 import { verifyPassword } from "./password";
 import { loginSchema } from "@/lib/validations/auth";
+import { refreshSessionToken } from "./jwt";
 
 /** Thrown from authorize so callers can tell throttling from bad credentials. */
 export class LoginRateLimitedError extends CredentialsSignin {
@@ -86,38 +87,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     }),
   ],
   callbacks: {
-    async jwt({ token, user }) {
-      if (user) {
-        token.id = user.id;
-        token.role = user.role;
-        token.locale = user.locale;
-        token.accountStatus = user.accountStatus;
-        token.tokenVersion = user.tokenVersion;
-        token.lastChecked = Date.now();
-      }
-
-      if (!user && token.id) {
-        const lastChecked = (token.lastChecked as number) || 0;
-        if (Date.now() - lastChecked > 5 * 60 * 1000) {
-          const dbUser = await db.user.findUnique({
-            where: { id: token.id as string },
-            select: { accountStatus: true, tokenVersion: true, role: { select: { name: true } } },
-          });
-          if (dbUser) {
-            // Invalidate session if tokenVersion has changed (e.g. password reset)
-            if (dbUser.tokenVersion !== token.tokenVersion) {
-              token.id = null;
-              return token;
-            }
-            token.role = dbUser.role.name;
-            token.accountStatus = dbUser.accountStatus;
-          }
-          token.lastChecked = Date.now();
-        }
-      }
-
-      return token;
-    },
+    jwt: refreshSessionToken,
     async session({ session, token }) {
       session.user.id = token.id as string;
       session.user.role = token.role as string;

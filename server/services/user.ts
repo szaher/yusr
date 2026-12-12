@@ -114,7 +114,11 @@ export async function updateAccountStatus(
 ) {
   const user = await db.user.update({
     where: { id: userId },
-    data: { accountStatus: status as any },
+    data: {
+      accountStatus: status as any,
+      // Suspending an account revokes its existing sessions (F-16).
+      ...(status !== "ACTIVE" ? { tokenVersion: { increment: 1 } } : {}),
+    },
   });
 
   await createAuditLog({
