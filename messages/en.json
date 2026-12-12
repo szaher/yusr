@@ -83,7 +83,8 @@
     "nameTooShort": "Name must be at least 2 characters",
     "registrationSuccess": "Registration successful. Your application is under review.",
     "resetLinkSent": "A reset link has been sent to your email",
-    "passwordResetSuccess": "Password changed successfully"
+    "passwordResetSuccess": "Password changed successfully",
+    "rateLimited": "Too many attempts. Please wait a minute and try again."
   },
   "registration": {
     "title": "Registration Form",

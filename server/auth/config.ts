@@ -1,8 +1,18 @@
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import {
+  rateLimit,
+  clientIpFromHeaders,
+  loginAttemptsPerMinute,
+} from "@/server/lib/rate-limit";
 import { db } from "@/server/db/client";
 import { verifyPassword } from "./password";
 import { loginSchema } from "@/lib/validations/auth";
+
+/** Thrown from authorize so callers can tell throttling from bad credentials. */
+export class LoginRateLimitedError extends CredentialsSignin {
+  code = "rate_limited";
+}
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   session: { strategy: "jwt", maxAge: 24 * 60 * 60 },
@@ -15,7 +25,14 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         email: { type: "email" },
         password: { type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, request) {
+        // Enforced here, not only in loginAction, so the
+        // /api/auth/callback/credentials endpoint is throttled too.
+        const ip = clientIpFromHeaders(request.headers);
+        if (!rateLimit(`login:${ip}`, loginAttemptsPerMinute(), 60_000).success) {
+          throw new LoginRateLimitedError();
+        }
+
         const parsed = loginSchema.safeParse(credentials);
         if (!parsed.success) return null;
 

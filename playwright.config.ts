@@ -31,11 +31,16 @@ export default defineConfig({
 
   webServer: {
     command: `pnpm exec next dev --turbopack --port ${E2E_PORT}`,
-    url: E2E_BASE_URL,
+    // Health endpoint: the landing page needs seeded tables, which global
+    // setup creates only after the server is up.
+    url: `${E2E_BASE_URL}/api/health`,
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
     env: {
       DATABASE_URL: TEST_DATABASE_URL,
+      // Every spec logs in from 127.0.0.1; the production default (5/min)
+      // would throttle the suite. Covered by server/lib/__tests__/rate-limit.test.ts.
+      LOGIN_RATE_LIMIT_PER_MINUTE: "1000",
     },
   },
 });

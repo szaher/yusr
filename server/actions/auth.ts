@@ -1,6 +1,6 @@
 "use server";
 
-import { signIn, signOut, auth } from "@/server/auth/config";
+import { signIn, signOut, auth, LoginRateLimitedError } from "@/server/auth/config";
 import { registerStudent, getEnrollmentState } from "@/server/services/enrollment";
 import { registerSchema, forgotPasswordSchema } from "@/lib/validations/auth";
 import { redirect } from "next/navigation";
@@ -11,12 +11,7 @@ import { rateLimit, getClientIp } from "@/server/lib/rate-limit";
 import { logger } from "@/server/lib/logger";
 
 export async function loginAction(formData: FormData) {
-  const ip = await getClientIp();
-  const rl = rateLimit(`login:${ip}`, 5, 60_000);
-  if (!rl.success) {
-    return { error: "rateLimited", retryAfter: rl.retryAfter };
-  }
-
+  // Throttling happens in the credentials provider's authorize().
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
 
@@ -26,7 +21,13 @@ export async function loginAction(formData: FormData) {
       password,
       redirect: false,
     });
-  } catch {
+  } catch (error) {
+    if (
+      error instanceof LoginRateLimitedError ||
+      (error as { code?: string } | null)?.code === "rate_limited"
+    ) {
+      return { error: "rateLimited" };
+    }
     return { error: "invalidCredentials" };
   }
 
