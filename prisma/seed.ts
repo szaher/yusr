@@ -218,13 +218,15 @@ async function seedAdminUser() {
     return;
   }
 
-  const minLength = process.env.NODE_ENV === "production" ? 12 : 8;
+  // Production rules; development and E2E databases may use short fixtures.
+  const isProduction = process.env.NODE_ENV === "production";
+  const minLength = isProduction ? 12 : 8;
   if (password.length < minLength) {
     throw new Error(
       `ADMIN_PASSWORD must be at least ${minLength} characters long`
     );
   }
-  if (KNOWN_DEMO_PASSWORDS.includes(password)) {
+  if (isProduction && KNOWN_DEMO_PASSWORDS.includes(password)) {
     throw new Error("ADMIN_PASSWORD must not be a published demo password");
   }
 
