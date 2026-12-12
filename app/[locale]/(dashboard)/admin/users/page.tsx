@@ -5,6 +5,7 @@ import { createModeratorAction, updateAccountStatusAction, promoteToModeratorAct
 import { StatusBadge } from "@/components/shared/status-badge";
 import { SearchInput } from "@/components/shared/search-input";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { ResetLinkButton } from "@/components/admin/reset-link-button";
 
 const createModerator = createModeratorAction as unknown as (formData: FormData) => void;
 const updateStatus = updateAccountStatusAction as unknown as (formData: FormData) => void;
@@ -139,6 +140,12 @@ export default async function AdminUsersPage({
               </TableCell>
               <TableCell>
                 <div className="flex gap-2">
+                  <ResetLinkButton
+                    userId={user.id}
+                    label={t("resetLink")}
+                    copiedLabel={t("resetLinkCopied")}
+                    note={t("resetLinkNote")}
+                  />
                   {user.role?.name !== "moderator" && user.role?.name !== "admin" && (
                     <form action={promoteModerator}>
                       <input type="hidden" name="userId" value={user.id} />

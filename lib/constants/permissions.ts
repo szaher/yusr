@@ -4,6 +4,7 @@ export const PERMISSIONS = {
   USERS_DEACTIVATE: "users.deactivate",
   USERS_LIST: "users.list",
   REPORTS_VIEW: "reports.view",
+  USERS_RESET_PASSWORD: "users.reset_password",
   STUDENTS_VIEW_ASSIGNED: "students.view_assigned",
   STUDENTS_VIEW_ALL: "students.view_all",
   STUDENTS_ASSIGN_GROUP: "students.assign_group",

@@ -429,6 +429,9 @@
       "roleStudent": "طالب",
       "roleSupport": "دعم",
       "promoteToModerator": "ترقية لمشرف",
+      "resetLink": "رابط إعادة التعيين",
+      "resetLinkCopied": "تم النسخ",
+      "resetLinkNote": "سلّم هذا الرابط للمستخدم بشكل خاص. يُستخدم مرة واحدة وتنتهي صلاحيته خلال 24 ساعة.",
       "exportUsers": "تصدير المستخدمين",
       "searchPlaceholder": "بحث بالاسم أو البريد الإلكتروني..."
     },

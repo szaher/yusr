@@ -429,6 +429,9 @@
       "roleStudent": "Student",
       "roleSupport": "Support",
       "promoteToModerator": "Promote to Moderator",
+      "resetLink": "Reset link",
+      "resetLinkCopied": "Copied",
+      "resetLinkNote": "Give this one-time link to the user privately. It expires in 24 hours.",
       "exportUsers": "Export Users",
       "searchPlaceholder": "Search by name or email..."
     },
