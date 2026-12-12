@@ -693,6 +693,31 @@ cert_covers_names() {
   return 0
 }
 
+# Explain a 403: which directory on the webroot path the nginx worker cannot enter.
+acme_permission_hint() {
+  local user path p parts
+  user="$(nginx -T 2>/dev/null | awk '$1 == "user" {gsub(";", "", $2); print $2; exit}')"
+  user="${user:-www-data}"
+  id "$user" >/dev/null 2>&1 || return 0
+  # Walk down from / so the first failing directory is the one that blocks.
+  path="$ACME_ROOT/.well-known/acme-challenge"
+  p=""
+  local part
+  IFS='/' read -ra parts <<<"${path#/}"
+  for part in "${parts[@]}"; do
+    p="$p/$part"
+    if ! runuser -u "$user" -- test -x "$p" 2>/dev/null; then
+      warn "nginx worker '$user' cannot enter $p ($(stat -c '%A %U:%G' "$p" 2>/dev/null))"
+      warn "fix: chmod o+x $p   (or give '$user' access by group), then re-run"
+      break
+    fi
+  done
+  local log; log="$(nginx -T 2>/dev/null | awk '$1 == "error_log" {gsub(";", "", $2); print $2; exit}')"
+  log="${log:-/var/log/nginx/error.log}"
+  [[ -r "$log" ]] && grep -F "acme-challenge" "$log" 2>/dev/null | tail -n 2 | sed 's/^/      /' >&2
+  return 0
+}
+
 # Confirm nginx serves the webroot challenge for every name (waits out the reload)
 # before asking Let's Encrypt, so a misconfiguration does not burn rate limits.
 acme_self_test() {
@@ -714,6 +739,7 @@ acme_self_test() {
         | grep -iE '^(HTTP|server|location)' | sed 's/^/      /' >&2 || true
       warn "listeners on port 80: $(ss -Hltnp 'sport = :80' 2>/dev/null | awk '{print $4, $6}' | tr '\n' ' ')"
       warn "servers for this name: $(nginx -T 2>/dev/null | grep -nE "server_name[^;]*\b$n\b" | head -5 | tr '\n' ' ')"
+      acme_permission_hint
       die "nginx does not serve the ACME challenge for $n (see the response above)"
     fi
   done
