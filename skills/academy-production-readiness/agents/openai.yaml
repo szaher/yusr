@@ -1,0 +1,14 @@
+interface:
+  display_name: Academy Production Readiness
+  short_description: Check student privacy, grading and launch readiness
+  default_prompt: Use $academy-production-readiness to audit this academy release
+    and report launch blockers.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
