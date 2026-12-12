@@ -1,0 +1,6 @@
+commit c652212
+prod vulnerabilities: {'info': 0, 'low': 1, 'moderate': 6, 'high': 4, 'critical': 0}
+  high browserslist GHSA-c83g-rgw3-j3cx via .>@serwist/next>browserslist
+  high browserslist GHSA-73wf-gq98-2v4g via .>@serwist/next>browserslist
+  high zod GHSA-mrhx-c7xc-m3w5 via .>@serwist/next>zod
+  high effect GHSA-7589-6fvf-x4pw via .>prisma>@prisma/config>effect
