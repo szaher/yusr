@@ -450,6 +450,39 @@ docker exec -i yusr-db psql -U yusr yusr < backup.sql
 
 **Retention**: 7 days (minimum), 30 days (recommended)
 
+### Installer backups (`backup.sh`)
+
+`backup.sh` writes one archive with three parts:
+- `db.sql.gz`: database dump
+- `uploads.tar.gz`: recitation audio from the `uploads` volume
+- `env`: configuration and secrets
+
+The archive holds student records, voice recordings and secrets. Keep `BACKUP_DIR` on encrypted, access-restricted storage and copy it off the host. Backup encryption and off-site storage are an operator decision (see `docs/remediation/BLOCKERS.md`).
+
+### Restore runbook
+
+Rehearse this on a spare host before relying on it, and record the time taken; that is your measured RTO.
+
+1. Install the same image version (`YUSR_IMAGE_TAG`) with `installer/install.sh`, or copy `docker-compose.prod.yml`.
+2. `tar xzf yusr_backup_<date>.tar.gz` into an empty directory. Restore `env` as `.env` (`chmod 600`).
+3. Start only the database: `docker compose -f docker-compose.prod.yml up -d db`.
+4. Load the dump: `gunzip -c db.sql.gz | docker compose -f docker-compose.prod.yml exec -T db psql -U "$POSTGRES_USER" "$POSTGRES_DB"`.
+5. Create the app container without starting it: `docker compose -f docker-compose.prod.yml create app`. Restore the uploads: `docker compose -f docker-compose.prod.yml run --rm --no-deps --entrypoint sh app -c 'tar xzf - -C /app' < uploads.tar.gz`.
+6. Start everything: `docker compose -f docker-compose.prod.yml up -d`. The entrypoint finds the migration history in the dump and applies nothing it has already applied.
+7. Check: `/api/health` returns 200, an administrator can sign in, and a known voice note plays.
+
+### Uploads volume
+
+Uploaded audio lives in the named volume `uploads`, mounted at `/app/uploads` (`UPLOAD_DIR`). It survives `docker compose pull && up -d` and container re-creation. Never run `docker compose down -v` on a production host: `-v` deletes the database and uploads volumes.
+
+### Image versions
+
+`docker-compose.prod.yml` uses `ghcr.io/szaher/yusr:${YUSR_IMAGE_TAG}`. Set `YUSR_IMAGE_TAG` in `.env` to a release version, so that a restart or `pull` never changes the code without a decision. Upgrade by editing the tag, taking a backup, then running `pull && up -d`.
+
+### Reverse proxy and client IP
+
+Per-IP login throttling uses the `X-Forwarded-For` entry added by the trusted proxy: the right-most entry, or the one `TRUSTED_PROXY_HOPS` places from the right (default 1). The installer's nginx appends the real client address and the app listens only on `127.0.0.1`. **Do not expose port 3000 directly to the internet**: without a proxy, that header comes from the client and per-IP throttling can be bypassed. The per-account lockout still applies.
+
 ---
 
 ## Monitoring & Logging

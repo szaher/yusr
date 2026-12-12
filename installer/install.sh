@@ -127,6 +127,12 @@ gather_details() {
 
     # ---- Database ----
     print_info "Database Configuration"
+    read -p "Image tag (a release version such as 1.2.0 is recommended) [latest]: " IMAGE_TAG
+    IMAGE_TAG=${IMAGE_TAG:-latest}
+    if [[ "$IMAGE_TAG" = "latest" ]]; then
+        print_warning "Using :latest. Pin a release version in .env (YUSR_IMAGE_TAG) so restarts never change the code."
+    fi
+
     read -p "Database name [yusr]: " DB_NAME
     DB_NAME=${DB_NAME:-yusr}
 
@@ -268,8 +274,13 @@ generate_env() {
 # Yusr Production Environment
 # Generated on $(date)
 
+# Image version used by docker-compose.prod.yml
+YUSR_IMAGE_TAG=${IMAGE_TAG}
+
 # Database
 DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}
+POSTGRES_USER=${DB_USER}
+POSTGRES_DB=${DB_NAME}
 
 # Authentication (NextAuth)
 AUTH_SECRET=${AUTH_SECRET}
@@ -319,12 +330,14 @@ services:
       retries: 5
 
   app:
-    image: ghcr.io/szaher/yusr:latest
+    image: ghcr.io/szaher/yusr:\${YUSR_IMAGE_TAG:-latest}
     container_name: yusr-app
     restart: unless-stopped
     env_file: .env
     ports:
       - "127.0.0.1:${APP_PORT}:3000"
+    volumes:
+      - uploads:/app/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -333,6 +346,8 @@ services:
 
 volumes:
   pgdata:
+    driver: local
+  uploads:
     driver: local
 
 networks:
@@ -631,35 +646,39 @@ generate_backup_script() {
 
     cat > "$INSTALL_DIR/backup.sh" << 'BACKUPEOF'
 #!/bin/bash
-set -e
+# Backs up the database, uploaded audio and configuration.
+# The archive contains student records, recordings and secrets: keep
+# BACKUP_DIR on encrypted storage with restricted access, and copy it off-host.
+set -euo pipefail
+umask 077
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BACKUP_DIR="/var/backups/yusr"
+BACKUP_DIR="${BACKUP_DIR:-/var/backups/yusr}"
+RETENTION_DAYS="${RETENTION_DAYS:-7}"
 DATE=$(date +%Y%m%d_%H%M%S)
-
-mkdir -p "$BACKUP_DIR"
+WORK="$BACKUP_DIR/work_${DATE}"
 
 cd "$SCRIPT_DIR"
+env_value() { grep -E "^$1=" .env | head -1 | cut -d= -f2-; }
+DB_USER="$(env_value POSTGRES_USER)"; DB_USER="${DB_USER:-yusr}"
+DB_NAME="$(env_value POSTGRES_DB)"; DB_NAME="${DB_NAME:-yusr}"
+COMPOSE="docker compose -f docker-compose.prod.yml"
 
-# Database dump (while running — no downtime)
+mkdir -p "$WORK"
+trap 'rm -rf "$WORK"' EXIT
+
 echo "Dumping database..."
-docker compose -f docker-compose.prod.yml exec -T db \
-    pg_dump -U "${POSTGRES_USER:-yusr}" "${POSTGRES_DB:-yusr}" \
-    | gzip > "$BACKUP_DIR/db_${DATE}.sql.gz"
+$COMPOSE exec -T db pg_dump -U "$DB_USER" "$DB_NAME" | gzip > "$WORK/db.sql.gz"
 
-# Environment file
-cp .env "$BACKUP_DIR/.env_${DATE}"
+echo "Archiving uploads..."
+$COMPOSE exec -T app tar czf - -C /app uploads > "$WORK/uploads.tar.gz"
 
-# Combined archive
-tar czf "$BACKUP_DIR/yusr_backup_${DATE}.tar.gz" \
-    -C "$BACKUP_DIR" "db_${DATE}.sql.gz" ".env_${DATE}"
+cp .env "$WORK/env"
 
-rm -f "$BACKUP_DIR/db_${DATE}.sql.gz" "$BACKUP_DIR/.env_${DATE}"
-
+tar czf "$BACKUP_DIR/yusr_backup_${DATE}.tar.gz" -C "$WORK" db.sql.gz uploads.tar.gz env
 echo "Backup completed: $BACKUP_DIR/yusr_backup_${DATE}.tar.gz"
 
-# Keep only last 7 days
-find "$BACKUP_DIR" -name "yusr_backup_*.tar.gz" -mtime +7 -delete
+find "$BACKUP_DIR" -name "yusr_backup_*.tar.gz" -mtime +"$RETENTION_DAYS" -delete
 BACKUPEOF
 
     chmod +x "$INSTALL_DIR/backup.sh"

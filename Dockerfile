@@ -42,6 +42,11 @@ COPY --from=build /app/node_modules ./node_modules
 COPY docker-entrypoint.sh ./
 RUN chmod +x docker-entrypoint.sh
 
+# Uploaded recitation audio. Mount a volume here; a new named volume copies
+# this directory's nextjs ownership, so the non-root app can write to it.
+ENV UPLOAD_DIR=/app/uploads
+RUN mkdir -p /app/uploads && chown nextjs:nodejs /app/uploads
+
 USER nextjs
 EXPOSE 3000
 ENV PORT=3000
