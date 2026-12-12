@@ -516,7 +516,8 @@ deploy_site() {
   step "Static website"
   local base="$WEB_ROOT_BASE/$SITE_DOMAIN" rel
   rel="$base/releases/$(date +%Y%m%d%H%M%S)"
-  install -d -m 755 "$base/releases"
+  # Explicit per-level modes: nginx workers must traverse both directories.
+  mkdir -p "$base/releases"; chmod 755 "$base" "$base/releases"
   cp -R "$SITE_SRC" "$rel"
   find "$rel" -type d -exec chmod 755 {} + ; find "$rel" -type f -exec chmod 644 {} +
   ln -sfn "$rel" "$base/current.new" && mv -Tf "$base/current.new" "$base/current"
@@ -693,6 +694,17 @@ cert_covers_names() {
   return 0
 }
 
+# The challenge webroot must be world-traversable for nginx workers. Create and
+# chmod each level explicitly: under umask 027 some `install -d` versions give
+# parent directories 750 (this happened on Ubuntu), which nginx cannot enter.
+ensure_acme_dirs() {
+  local d
+  for d in "$ACME_ROOT" "$ACME_ROOT/.well-known" "$ACME_ROOT/.well-known/acme-challenge"; do
+    mkdir -p "$d"
+    chmod 755 "$d"
+  done
+}
+
 # Explain a 403: which directory on the webroot path the nginx worker cannot enter.
 acme_permission_hint() {
   local user path p parts
@@ -723,7 +735,7 @@ acme_permission_hint() {
 acme_self_test() {
   local dir="$ACME_ROOT/.well-known/acme-challenge" token n i body
   token="yusr-selftest-$(openssl rand -hex 8)"
-  install -d -m 755 "$dir"
+  ensure_acme_dirs
   printf '%s' "$token" > "$dir/$token"; chmod 644 "$dir/$token"
   for n in $(all_names); do
     body=""
@@ -749,7 +761,7 @@ acme_self_test() {
 
 configure_nginx_and_certs() {
   step "nginx and certificates"
-  install -d -m 755 "$ACME_ROOT"
+  ensure_acme_dirs
   write_header_snippet
 
   if $SKIP_CERTS; then
