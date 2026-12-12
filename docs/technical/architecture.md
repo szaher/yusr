@@ -109,7 +109,7 @@ yusr/
 │   ├── icons/                   # PWA icons
 │   └── sw.js                    # Compiled service worker
 ├── types/                       # TypeScript type definitions
-├── middleware.ts                # next-intl middleware
+├── proxy.ts                     # next-intl proxy (formerly middleware.ts)
 ├── next.config.ts               # Next.js configuration
 ├── Dockerfile
 └── docker-compose.yml
@@ -124,7 +124,7 @@ yusr/
                   │
                   ▼
 ┌─────────────────────────────────────────────────────────────┐
-│ 2. middleware.ts (next-intl)                                │
+│ 2. proxy.ts (next-intl)                                     │
 │    - Locale detection (ar/en)                               │
 │    - Redirect to default locale if missing                  │
 └─────────────────┬───────────────────────────────────────────┘
@@ -259,7 +259,7 @@ pnpm build  # Uses --webpack flag for Serwist compatibility
 - Serwist plugin (disabled in dev)
 - next-intl plugin
 
-### middleware.ts
+### proxy.ts
 - next-intl middleware only
 - Locale detection and routing
 - No auth checks (handled in layouts)

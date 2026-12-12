@@ -43,9 +43,10 @@ export async function getUnreadNotifications(userId: string) {
   });
 }
 
-export async function markNotificationRead(notificationId: string) {
-  return db.notification.update({
-    where: { id: notificationId },
+/** Marks one of the recipient's own notifications read; others are untouched. */
+export async function markNotificationRead(notificationId: string, recipientId: string) {
+  return db.notification.updateMany({
+    where: { id: notificationId, recipientId },
     data: { read: true },
   });
 }

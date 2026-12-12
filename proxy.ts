@@ -7,7 +7,7 @@ const intlMiddleware = createIntlMiddleware(routing);
 // Routes that require authentication (after locale prefix is stripped)
 const protectedPrefixes = ["/admin", "/moderator", "/student", "/support"];
 
-export default function middleware(request: NextRequest) {
+export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Strip locale prefix to check the route segment

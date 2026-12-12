@@ -52,8 +52,10 @@ async function main() {
   const merged = arabic.map((a) => ({
     surahNumber: a.surahNumber,
     ayahNumber: a.ayahNumber,
-    textAr: a.text,
-    textEn: englishMap.get(`${a.surahNumber}:${a.ayahNumber}`) ?? "",
+    // The source prefixes ayah 1:1 with a U+FEFF byte-order mark; it is an
+    // encoding artefact, not part of the text.
+    textAr: a.text.replace(/^\uFEFF/, ""),
+    textEn: (englishMap.get(`${a.surahNumber}:${a.ayahNumber}`) ?? "").replace(/^\uFEFF/, ""),
     page: a.page,
   }));
 

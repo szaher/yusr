@@ -5,14 +5,14 @@ import { markNotificationRead, markAllNotificationsRead } from "@/server/service
 import { revalidatePath } from "next/cache";
 
 export async function markNotificationReadAction(formData: FormData) {
-  await requireApprovedUser();
+  const session = await requireApprovedUser();
 
   const notificationId = formData.get("notificationId") as string;
   if (!notificationId) {
     return { error: "missingId" };
   }
 
-  await markNotificationRead(notificationId);
+  await markNotificationRead(notificationId, session.user.id);
   return { success: true };
 }
 
