@@ -1,14 +1,11 @@
-import { auth } from "@/server/auth/config";
-import { hasPermission, Permissions } from "@/server/permissions";
+import { Permissions } from "@/server/permissions";
+import { authorizeExport } from "@/server/lib/export-auth";
 import { getTopPerformers } from "@/server/services/progress";
 import { generateCsv } from "@/server/lib/csv";
 
 export async function GET() {
-  const session = await auth();
-  if (!session?.user) return new Response("Unauthorized", { status: 401 });
-
-  const allowed = await hasPermission(session.user.id, Permissions.REPORTS_VIEW);
-  if (!allowed) return new Response("Forbidden", { status: 403 });
+  const denied = await authorizeExport(Permissions.REPORTS_VIEW);
+  if (denied) return denied;
 
   const performers = await getTopPerformers(100);
 
