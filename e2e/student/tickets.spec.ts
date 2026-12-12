@@ -40,7 +40,7 @@ test.describe("Student tickets", () => {
       const pageContent = page.locator("main");
 
       await expect(
-        heading.or(emptyState).or(pageContent)
+        heading.or(emptyState).or(pageContent).first()
       ).toBeVisible();
     } finally {
       await db.deleteUser(userId);
@@ -107,7 +107,7 @@ test.describe("Student tickets", () => {
       await page.waitForLoadState("networkidle");
 
       // Verify the ticket was created — subject appears on the page
-      await expect(page.getByText(ticketSubject)).toBeVisible({
+      await expect(page.getByText(ticketSubject).first()).toBeVisible({
         timeout: 10000,
       });
     } finally {

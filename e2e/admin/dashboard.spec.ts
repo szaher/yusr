@@ -9,7 +9,7 @@ test.describe("Admin dashboard", () => {
     });
   });
 
-  test("displays all four stat cards", async ({ page }) => {
+  test("displays the KPI stat cards", async ({ page }) => {
     await page.goto("/ar/admin/dashboard");
 
     // Wait for page to load
@@ -18,10 +18,9 @@ test.describe("Admin dashboard", () => {
     });
 
     // Verify each stat card label is visible
-    await expect(page.getByText("طلبات تسجيل معلقة")).toBeVisible();
-    await expect(page.getByText("طلاب نشطون")).toBeVisible();
-    await expect(page.getByText("مشرفون نشطون")).toBeVisible();
-    await expect(page.getByText("حالة التسجيل")).toBeVisible();
+    for (const label of ["الطلاب النشطون", "متوسط الحضور", "متوسط درجة الحلقة", "نسبة النجاح", "طلبات معلقة"]) {
+      await expect(page.getByText(label, { exact: true })).toBeVisible();
+    }
   });
 
   test("sidebar navigation links are visible", async ({ page }) => {

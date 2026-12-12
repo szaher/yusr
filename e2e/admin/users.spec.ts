@@ -133,6 +133,7 @@ test.describe.serial("Admin user actions", () => {
     await expect(deactivateButton).toBeVisible();
 
     await deactivateButton.click();
+    await page.getByRole("dialog").getByRole("button", { name: /تعطيل/ }).click();
 
     // Wait for the page to reflect the change
     await page.waitForLoadState("networkidle");
@@ -186,6 +187,7 @@ test.describe.serial("Admin user actions", () => {
     await expect(banButton).toBeVisible();
 
     await banButton.click();
+    await page.getByRole("dialog").getByRole("button", { name: /حظر/ }).click();
 
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(2000);

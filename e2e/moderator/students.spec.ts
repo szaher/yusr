@@ -22,8 +22,6 @@ test.describe("Moderator students", () => {
       page.locator('input[type="search"], input[name="search"], input[placeholder*="بحث"]')
     );
     await searchInput.first().fill("طالب");
-    await page.waitForLoadState("networkidle");
-
-    expect(page.url()).toContain("search=");
+    await expect(page).toHaveURL(/[?&]search=/, { timeout: 10000 });
   });
 });
