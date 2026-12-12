@@ -10,6 +10,7 @@ import type {
   ChangeInstanceStatusInput,
   GradeSubmissionInput,
 } from "@/lib/validations/exam";
+import type { Prisma } from "@/prisma/generated/prisma/client";
 
 function shuffleArray<T>(array: T[]): T[] {
   const result = [...array];
@@ -326,16 +327,15 @@ export async function changeInstanceStatus(input: ChangeInstanceStatusInput, act
 }
 
 export async function customizeInstance(instanceId: string, customizations: string, actorId: string) {
-  let parsed;
+  let parsed: Prisma.InputJsonValue;
   try {
-    parsed = JSON.parse(customizations);
+    parsed = JSON.parse(customizations) as Prisma.InputJsonValue;
   } catch {
     throw new Error("Invalid JSON format for customizations");
   }
   const instance = await db.examInstance.update({
     where: { id: instanceId },
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-    data: { customizations: parsed as any },
+    data: { customizations: parsed },
   });
 
   await createAuditLog({

@@ -75,7 +75,7 @@ export default async function StudentGradesPage({
                       <TableCell>
                         {g.recitationResult && g.recitationResult !== "NOT_GRADED" && (
                           <Badge className={RESULT_COLORS[g.recitationResult]}>
-                            {ts(RESULT_KEYS[g.recitationResult] as any)}
+                            {ts(RESULT_KEYS[g.recitationResult])}
                           </Badge>
                         )}
                       </TableCell>
@@ -124,7 +124,7 @@ export default async function StudentGradesPage({
                       <div className="flex items-center gap-2">
                         {g.recitationResult && g.recitationResult !== "NOT_GRADED" && (
                           <Badge className={RESULT_COLORS[g.recitationResult]}>
-                            {ts(RESULT_KEYS[g.recitationResult] as any)}
+                            {ts(RESULT_KEYS[g.recitationResult])}
                           </Badge>
                         )}
                         {g.numericGrade !== null && (

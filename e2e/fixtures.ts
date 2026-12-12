@@ -23,9 +23,9 @@ export class TestDb {
     this.pool = new pg.Pool({ connectionString: TEST_DATABASE_URL });
   }
 
-  async query<T extends pg.QueryResultRow = any>(
+  async query<T extends pg.QueryResultRow = pg.QueryResultRow>(
     text: string,
-    params?: any[]
+    params?: unknown[]
   ): Promise<pg.QueryResult<T>> {
     return this.pool.query<T>(text, params);
   }
@@ -112,7 +112,7 @@ export class TestDb {
     );
   }
 
-  async deleteByQuery(table: string, where: string, params: any[]): Promise<void> {
+  async deleteByQuery(table: string, where: string, params: unknown[]): Promise<void> {
     await this.query(`DELETE FROM "${table}" WHERE ${where}`, params).catch(() => {});
   }
 
@@ -126,13 +126,13 @@ export async function hashPassword(password: string): Promise<string> {
 }
 
 export const test = base.extend<TestFixtures>({
-  db: async ({}, use) => {
+  db: async ({}, provide) => {
     const db = new TestDb();
-    await use(db);
+    await provide(db);
     await db.end();
   },
 
-  loginAs: async ({ db }, use) => {
+  loginAs: async ({ db }, provide) => {
     const createdUserIds: string[] = [];
 
     const loginAs = async (page: Page, role: Role): Promise<Page> => {
@@ -164,7 +164,7 @@ export const test = base.extend<TestFixtures>({
       return page;
     };
 
-    await use(loginAs);
+    await provide(loginAs);
 
     for (const id of createdUserIds) {
       await db.deleteUser(id);

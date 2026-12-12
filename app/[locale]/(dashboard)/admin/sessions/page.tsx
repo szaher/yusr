@@ -51,7 +51,7 @@ export default async function AdminSessionsPage({
           {[
             { label: tCommon("all"), value: undefined },
             ...STATUS_VALUES.map((s) => ({
-              label: t(STATUS_KEYS[s] as any),
+              label: t(STATUS_KEYS[s]),
               value: s,
             })),
           ].map((f) => {
@@ -119,7 +119,7 @@ export default async function AdminSessionsPage({
                       <TableCell>{session.startTime || "—"}</TableCell>
                       <TableCell>
                         <Badge className={STATUS_COLORS[session.status]}>
-                          {t(STATUS_KEYS[session.status] as any)}
+                          {t(STATUS_KEYS[session.status])}
                         </Badge>
                       </TableCell>
                       <TableCell>{session._count.students}</TableCell>

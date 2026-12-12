@@ -98,7 +98,7 @@ export default async function StudentSessionsPage({
                           </p>
                         </div>
                         <Badge className={STATUS_COLORS[ss.session.status]}>
-                          {t(STATUS_KEYS[ss.session.status] as any)}
+                          {t(STATUS_KEYS[ss.session.status])}
                         </Badge>
                       </div>
                     </CardHeader>
@@ -150,7 +150,7 @@ export default async function StudentSessionsPage({
                         <div className="flex gap-2">
                           {ss.recitationResult && ss.recitationResult !== "NOT_GRADED" && (
                             <Badge className={RESULT_COLORS[ss.recitationResult]}>
-                              {t(RESULT_KEYS[ss.recitationResult] as any)}
+                              {t(RESULT_KEYS[ss.recitationResult])}
                             </Badge>
                           )}
                           {ss.numericGrade !== null && (

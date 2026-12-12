@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { QURAN_SURAHS } from "@/prisma/data/quran-surahs";
 import {
@@ -23,10 +23,8 @@ type SavedSettings = {
   translation: string;
 };
 
-function loadSavedSettings(): SavedSettings | null {
+function parseSavedSettings(raw: string): SavedSettings | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
     return JSON.parse(raw) as SavedSettings;
   } catch {
     return null;
@@ -44,35 +42,57 @@ function saveSettings(settings: SavedSettings) {
 const selectClassName =
   "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
 
-export function QuranExplorer({
-  initialSurah,
-  initialAyah,
-  initialReciter,
-  initialMushaf,
-  initialTranslation,
-}: {
+type ExplorerProps = {
   initialSurah?: number;
   initialAyah?: number;
   initialReciter?: string;
   initialMushaf?: string;
   initialTranslation?: string;
-}) {
+};
+
+const noopSubscribe = () => () => {};
+const readSavedRaw = () => {
+  try {
+    return localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Saved settings live in localStorage, which only exists after hydration.
+ * The explorer is keyed on them so it remounts once with the saved values
+ * (the same visible behaviour as the previous mount effect).
+ */
+export function QuranExplorer(props: ExplorerProps) {
+  const hasInitialProps =
+    props.initialSurah !== undefined ||
+    props.initialReciter !== undefined ||
+    props.initialMushaf !== undefined ||
+    props.initialTranslation !== undefined;
+  const savedRaw = useSyncExternalStore(noopSubscribe, readSavedRaw, () => null);
+  const saved = hasInitialProps || !savedRaw ? null : parseSavedSettings(savedRaw);
+  return <QuranExplorerView key={saved ? savedRaw : "defaults"} {...props} saved={saved} />;
+}
+
+function QuranExplorerView({
+  initialSurah,
+  initialAyah,
+  initialReciter,
+  initialMushaf,
+  initialTranslation,
+  saved,
+}: ExplorerProps & { saved: SavedSettings | null }) {
   const locale = useLocale();
   const t = useTranslations("quranExplorer");
 
   const defaultTranslation = locale === "ar" ? "ar_mu" : "en_sh";
 
-  const hasInitialProps =
-    initialSurah !== undefined ||
-    initialReciter !== undefined ||
-    initialMushaf !== undefined ||
-    initialTranslation !== undefined;
-
-  const startSurah = initialSurah ?? 1;
-  const startAyah = initialAyah ?? 1;
-  const startReciter = initialReciter ?? "husary.e";
-  const startMushaf = initialMushaf ?? "hafs";
-  const startTranslation = initialTranslation ?? defaultTranslation;
+  const startSurah = saved?.surah ?? initialSurah ?? 1;
+  const startAyah = saved?.ayah ?? initialAyah ?? 1;
+  const startReciter = saved?.reciter ?? initialReciter ?? "husary.e";
+  const startMushaf = saved?.mushaf ?? initialMushaf ?? "hafs";
+  const startTranslation = saved?.translation ?? initialTranslation ?? defaultTranslation;
 
   const [surah, setSurah] = useState(startSurah);
   const [ayah, setAyah] = useState(startAyah);
@@ -91,26 +111,6 @@ export function QuranExplorer({
       translation: startTranslation,
     })
   );
-
-  useEffect(() => {
-    if (hasInitialProps) return;
-    const saved = loadSavedSettings();
-    if (!saved) return;
-
-    const s = saved.surah ?? startSurah;
-    const a = saved.ayah ?? startAyah;
-    const r = saved.reciter ?? startReciter;
-    const m = saved.mushaf ?? startMushaf;
-    const tr = saved.translation ?? startTranslation;
-
-    setSurah(s);
-    setAyah(a);
-    setReciter(r);
-    setMushaf(m);
-    setTranslation(tr);
-    setIframeSrc(buildKsuUrl({ locale, surah: s, ayah: a, mushaf: m, reciter: r, translation: tr }));
-    setIframeKey((k) => k + 1);
-  }, []);
 
   const selectedSurah = QURAN_SURAHS.find((s) => s.number === surah);
   const maxAyah = selectedSurah?.ayahCount ?? 286;

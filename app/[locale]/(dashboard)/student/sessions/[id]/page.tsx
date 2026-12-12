@@ -79,7 +79,7 @@ export default async function StudentSessionDetailPage({
             <div className="flex items-center gap-2">
               <span className="text-sm font-medium">{t("attendance")}:</span>
               <span className="text-sm">
-                {t(ATTENDANCE_KEYS[ownRecord.attendance] as any)}
+                {t(ATTENDANCE_KEYS[ownRecord.attendance])}
               </span>
             </div>
 
@@ -88,7 +88,7 @@ export default async function StudentSessionDetailPage({
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-medium">{t("recitationResult")}:</span>
                   <Badge className={RESULT_COLORS[ownRecord.recitationResult]}>
-                    {t(RESULT_KEYS[ownRecord.recitationResult] as any)}
+                    {t(RESULT_KEYS[ownRecord.recitationResult])}
                   </Badge>
                 </div>
 

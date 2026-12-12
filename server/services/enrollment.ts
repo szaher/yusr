@@ -2,6 +2,7 @@ import { db } from "@/server/db/client";
 import { hashPassword } from "@/server/auth/password";
 import { createAuditLog } from "./audit-log";
 import type { RegisterInput } from "@/lib/validations/auth";
+import type { RegistrationStatus } from "@/prisma/generated/prisma/enums";
 
 export async function getEnrollmentState(): Promise<string> {
   const setting = await db.systemSetting.findUnique({
@@ -102,7 +103,7 @@ export async function getPendingApplications() {
 
 export async function getAllApplications(status?: string) {
   return db.enrollmentApplication.findMany({
-    where: status ? { registrationStatus: status as any } : undefined,
+    where: status ? { registrationStatus: status as RegistrationStatus } : undefined,
     include: {
       user: {
         select: {
