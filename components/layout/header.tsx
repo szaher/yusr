@@ -1,8 +1,7 @@
 import { auth } from "@/server/auth/config";
 import { LocaleSwitcher } from "./locale-switcher";
-import { logoutAction } from "@/server/actions/auth";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { LogoutButton } from "./logout-button";
 import { getTranslations } from "next-intl/server";
 import { getUnreadCount, getUnreadNotifications } from "@/server/services/notification";
 import { NotificationBell } from "./notification-bell";
@@ -59,11 +58,7 @@ export async function Header({
           notifications={serializedNotifications}
           role={session.user.role}
         />
-        <form action={logoutAction}>
-          <Button variant="ghost" size="sm" type="submit">
-            {t("logout")}
-          </Button>
-        </form>
+        <LogoutButton label={t("logout")} />
       </div>
     </header>
   );

@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 import { defaultCache } from "@serwist/next/worker";
 import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
-import { Serwist } from "serwist";
+import { NetworkOnly, Serwist } from "serwist";
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -11,12 +11,22 @@ declare global {
 
 declare const self: ServiceWorkerGlobalScope & WorkerGlobalScope;
 
+// Signed-in pages, their RSC payloads and API responses (including recitation
+// audio) hold personal data. They are never written to Cache Storage, so a
+// shared device keeps nothing after logout (F-14). Must precede defaultCache.
+const PRIVATE_PAGE = /^\/(?:ar|en)\/(?:admin|moderator|student|support|quran)(?:\/|$)/;
+const privateNetworkOnly = {
+  matcher: ({ url, sameOrigin }: { url: URL; sameOrigin: boolean }) =>
+    sameOrigin && (url.pathname.startsWith("/api/") || PRIVATE_PAGE.test(url.pathname)),
+  handler: new NetworkOnly(),
+};
+
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
   skipWaiting: true,
   clientsClaim: true,
   navigationPreload: true,
-  runtimeCaching: defaultCache,
+  runtimeCaching: [privateNetworkOnly, ...defaultCache],
   fallbacks: {
     entries: [
       {
