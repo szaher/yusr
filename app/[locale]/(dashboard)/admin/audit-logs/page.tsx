@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { getAuditLogs } from "@/server/services/audit-log";
 import {
   Table,
@@ -17,7 +17,7 @@ export default async function AdminAuditLogsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  await requireApprovedUser();
+  await requireRole(["admin"]);
 
   const t = await getTranslations("admin.auditLogs");
   const { logs } = await getAuditLogs();

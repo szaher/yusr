@@ -271,9 +271,13 @@ export async function getAssignmentDetail(assignmentId: string) {
   });
 }
 
-export async function getStudentAssignmentDetail(studentAssignmentId: string) {
-  return db.studentAssignment.findUnique({
-    where: { id: studentAssignmentId },
+/** Returns the assignment only when it belongs to the given student user. */
+export async function getStudentAssignmentDetail(
+  studentAssignmentId: string,
+  userId: string
+) {
+  return db.studentAssignment.findFirst({
+    where: { id: studentAssignmentId, student: { userId } },
     include: {
       assignment: {
         include: {

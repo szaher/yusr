@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { listAnnouncements } from "@/server/services/announcement";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -21,7 +21,7 @@ export default async function StudentAnnouncementsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  await requireApprovedUser();
+  await requireRole(["student"]);
 
   const t = await getTranslations("announcements");
   const { items: announcements } = await listAnnouncements();

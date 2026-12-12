@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { requirePermission } from "@/server/permissions";
 import { PERMISSIONS } from "@/lib/constants/permissions";
 import { getModeratorInstances } from "@/server/services/exam";
@@ -31,7 +31,7 @@ export default async function ModeratorExamsPage({
   const { locale } = await params;
   const { filter } = await searchParams;
   setRequestLocale(locale);
-  const session = await requireApprovedUser();
+  const session = await requireRole(["moderator", "admin"]);
   await requirePermission(PERMISSIONS.EXAMS_VIEW_ASSIGNED);
 
   const enabled = await isFeatureEnabled("exams");

@@ -1,5 +1,6 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { canAccessStudent } from "@/server/permissions/ownership";
+import { requireRole } from "@/server/auth/session";
 import { getPlanByStudent, getStudentProgress } from "@/server/services/memorization-plan";
 import { computeNextRangeForPlan } from "@/server/services/memorization-review";
 import { listTajweedCategories } from "@/server/services/tajweed-category";
@@ -29,7 +30,7 @@ export default async function ModeratorReviewPage({
   const { locale, studentId } = await params;
   const { sessionId } = await searchParams;
   setRequestLocale(locale);
-  await requireApprovedUser();
+  const session = await requireRole(["moderator", "admin"]);
 
   const t = await getTranslations("memorization");
   const tAudio = await getTranslations("audio");
@@ -45,6 +46,7 @@ export default async function ModeratorReviewPage({
   });
 
   if (!studentProfile) notFound();
+  if (!(await canAccessStudent(session.user, studentProfile.id))) notFound();
 
   const enabledGroup = studentProfile.groupStudents.find(
     (gs) => gs.group.memorizationPlansEnabled

@@ -1,5 +1,6 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { canAccessStudent } from "@/server/permissions/ownership";
+import { requireRole } from "@/server/auth/session";
 import { getPlanByStudent, getStudentProgress } from "@/server/services/memorization-plan";
 import { getReviewsByPlan } from "@/server/services/memorization-review";
 import { createPlanAction, updatePlanAction } from "@/server/actions/memorization";
@@ -38,7 +39,7 @@ export default async function ModeratorStudentPlanPage({
 }) {
   const { locale, studentId } = await params;
   setRequestLocale(locale);
-  await requireApprovedUser();
+  const session = await requireRole(["moderator", "admin"]);
 
   const t = await getTranslations("memorization");
 
@@ -53,6 +54,7 @@ export default async function ModeratorStudentPlanPage({
   });
 
   if (!studentProfile) notFound();
+  if (!(await canAccessStudent(session.user, studentProfile.id))) notFound();
 
   const studentName =
     locale === "ar"

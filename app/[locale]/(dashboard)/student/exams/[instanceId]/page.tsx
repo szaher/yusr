@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { getOrCreateSubmission } from "@/server/services/exam";
 import { isFeatureEnabled } from "@/server/services/feature-flag";
 import { saveAnswersAction, createRetakeAction } from "@/server/actions/exam";
@@ -26,7 +26,7 @@ export default async function StudentExamPage({
 }) {
   const { locale, instanceId } = await params;
   setRequestLocale(locale);
-  const session = await requireApprovedUser();
+  const session = await requireRole(["student"]);
 
   const enabled = await isFeatureEnabled("exams");
   if (!enabled) notFound();

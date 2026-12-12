@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { getStudentLeaveRequests, getUpcomingSessionsForStudent } from "@/server/services/leave-request";
 import { isFeatureEnabled } from "@/server/services/feature-flag";
 import { createLeaveRequestAction } from "@/server/actions/leave-request";
@@ -35,7 +35,7 @@ export default async function StudentLeaveRequestsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const session = await requireApprovedUser();
+  const session = await requireRole(["student"]);
 
   const enabled = await isFeatureEnabled("leave_requests");
   if (!enabled) notFound();

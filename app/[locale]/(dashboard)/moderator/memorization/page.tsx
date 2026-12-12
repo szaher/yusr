@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { getPlansForModerator } from "@/server/services/memorization-plan";
 import Link from "next/link";
 import {
@@ -23,7 +23,7 @@ export default async function ModeratorMemorizationPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const session = await requireApprovedUser();
+  const session = await requireRole(["moderator", "admin"]);
 
   const t = await getTranslations("memorization");
   const plans = await getPlansForModerator(session.user.id);

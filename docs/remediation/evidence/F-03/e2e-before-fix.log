@@ -1,0 +1,200 @@
+[WebServer] ⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+Loaded Prisma config from prisma.config.ts.
+Prisma schema loaded from prisma/schema.prisma.
+Datasource "db": PostgreSQL database "yusr_test", schema "public" at "127.0.0.1:52105"
+Applying migration `0_init`
+Database reset successful
+The following migration(s) have been applied:
+migrations/
+  └─ 0_init/
+    └─ migration.sql
+Loaded Prisma config from prisma.config.ts.
+Running seed command `tsx prisma/seed.ts` ...
+Starting seed...
+Seeded 4 roles
+Seeded 36 permissions
+Assigned permissions to roles
+Seeded 18 feature flags
+Seeded default attendance alert config
+Seeded 6 core tajweed categories
+Seeded 6 system settings
+Created the first administrator from ADMIN_EMAIL
+Seeded 114 surahs
+Seeded 30 juz
+Seeded 60 hizb
+Seeded 240 quarter-hizbs
+Seeded 6236 ayahs
+Updated 6236 ayahs with Arabic + English text
+  Seeded 22 badge definitions
+  Seeded 2 plan templates
+SEED_DEMO_DATA (basic): seeding demo accounts
+Seeded 7 demo users
+Seeded 2 levels, 2 classes, 2 groups
+Assigned 2 students to groups
+Set enrollment state to open
+Seed complete!
+🌱  The seed command has been executed.
+Running 11 tests using 1 worker
+[1/11] [chromium] › e2e/security/staff-pages.spec.ts:21:9 › F-03 staff pages deny learners › student is redirected away from /ar/admin/users
+  1) [chromium] › e2e/security/staff-pages.spec.ts:21:9 › F-03 staff pages deny learners › student is redirected away from /ar/admin/users 
+    TimeoutError: page.waitForURL: Timeout 15000ms exceeded.
+    =========================== logs ===========================
+    waiting for navigation until "load"
+      navigated to "http://localhost:3001/ar/admin/users"
+    ============================================================
+      22 |       await loginAs(page, "student");
+      23 |       const response = await page.goto(path);
+    > 24 |       await page.waitForURL((url) => url.pathname.includes("/student/"), {
+         |                  ^
+      25 |         timeout: 15000,
+      26 |       });
+      27 |       expect(response?.status()).toBeLessThan(500);
+        at <scratch>
+    Error Context: test-results/security-staff-pages-F-03--12d71-ed-away-from-ar-admin-users-chromium/error-context.md
+[2/11] [chromium] › e2e/security/staff-pages.spec.ts:21:9 › F-03 staff pages deny learners › student is redirected away from /ar/admin/enrollment
+  2) [chromium] › e2e/security/staff-pages.spec.ts:21:9 › F-03 staff pages deny learners › student is redirected away from /ar/admin/enrollment 
+    TimeoutError: page.waitForURL: Timeout 15000ms exceeded.
+    =========================== logs ===========================
+    waiting for navigation until "load"
+      navigated to "http://localhost:3001/ar/admin/enrollment"
+    ============================================================
+      22 |       await loginAs(page, "student");
+      23 |       const response = await page.goto(path);
+    > 24 |       await page.waitForURL((url) => url.pathname.includes("/student/"), {
+         |                  ^
+      25 |         timeout: 15000,
+      26 |       });
+      27 |       expect(response?.status()).toBeLessThan(500);
+        at <scratch>
+    Error Context: test-results/security-staff-pages-F-03--5655c-ay-from-ar-admin-enrollment-chromium/error-context.md
+[3/11] [chromium] › e2e/security/staff-pages.spec.ts:21:9 › F-03 staff pages deny learners › student is redirected away from /ar/admin/audit-logs
+  3) [chromium] › e2e/security/staff-pages.spec.ts:21:9 › F-03 staff pages deny learners › student is redirected away from /ar/admin/audit-logs 
+    TimeoutError: page.waitForURL: Timeout 15000ms exceeded.
+    =========================== logs ===========================
+    waiting for navigation until "load"
+      navigated to "http://localhost:3001/ar/admin/audit-logs"
+    ============================================================
+      22 |       await loginAs(page, "student");
+      23 |       const response = await page.goto(path);
+    > 24 |       await page.waitForURL((url) => url.pathname.includes("/student/"), {
+         |                  ^
+      25 |         timeout: 15000,
+      26 |       });
+      27 |       expect(response?.status()).toBeLessThan(500);
+        at <scratch>
+    Error Context: test-results/security-staff-pages-F-03--153b3-ay-from-ar-admin-audit-logs-chromium/error-context.md
+[4/11] [chromium] › e2e/security/staff-pages.spec.ts:21:9 › F-03 staff pages deny learners › student is redirected away from /ar/admin/settings
+  4) [chromium] › e2e/security/staff-pages.spec.ts:21:9 › F-03 staff pages deny learners › student is redirected away from /ar/admin/settings 
+    TimeoutError: page.waitForURL: Timeout 15000ms exceeded.
+    =========================== logs ===========================
+    waiting for navigation until "load"
+      navigated to "http://localhost:3001/ar/admin/settings"
+    ============================================================
+      22 |       await loginAs(page, "student");
+      23 |       const response = await page.goto(path);
+    > 24 |       await page.waitForURL((url) => url.pathname.includes("/student/"), {
+         |                  ^
+      25 |         timeout: 15000,
+      26 |       });
+      27 |       expect(response?.status()).toBeLessThan(500);
+        at <scratch>
+    Error Context: test-results/security-staff-pages-F-03--f0247-away-from-ar-admin-settings-chromium/error-context.md
+[5/11] [chromium] › e2e/security/staff-pages.spec.ts:21:9 › F-03 staff pages deny learners › student is redirected away from /ar/admin/feature-flags
+  5) [chromium] › e2e/security/staff-pages.spec.ts:21:9 › F-03 staff pages deny learners › student is redirected away from /ar/admin/feature-flags 
+    TimeoutError: page.waitForURL: Timeout 15000ms exceeded.
+    =========================== logs ===========================
+    waiting for navigation until "load"
+      navigated to "http://localhost:3001/ar/admin/feature-flags"
+    ============================================================
+      22 |       await loginAs(page, "student");
+      23 |       const response = await page.goto(path);
+    > 24 |       await page.waitForURL((url) => url.pathname.includes("/student/"), {
+         |                  ^
+      25 |         timeout: 15000,
+      26 |       });
+      27 |       expect(response?.status()).toBeLessThan(500);
+        at <scratch>
+    Error Context: test-results/security-staff-pages-F-03--c62f0-from-ar-admin-feature-flags-chromium/error-context.md
+[6/11] [chromium] › e2e/security/staff-pages.spec.ts:21:9 › F-03 staff pages deny learners › student is redirected away from /ar/admin/dashboard
+  6) [chromium] › e2e/security/staff-pages.spec.ts:21:9 › F-03 staff pages deny learners › student is redirected away from /ar/admin/dashboard 
+    TimeoutError: page.waitForURL: Timeout 15000ms exceeded.
+    =========================== logs ===========================
+    waiting for navigation until "load"
+      navigated to "http://localhost:3001/ar/admin/dashboard"
+    ============================================================
+      22 |       await loginAs(page, "student");
+      23 |       const response = await page.goto(path);
+    > 24 |       await page.waitForURL((url) => url.pathname.includes("/student/"), {
+         |                  ^
+      25 |         timeout: 15000,
+      26 |       });
+      27 |       expect(response?.status()).toBeLessThan(500);
+        at <scratch>
+    Error Context: test-results/security-staff-pages-F-03--f4926-way-from-ar-admin-dashboard-chromium/error-context.md
+[7/11] [chromium] › e2e/security/staff-pages.spec.ts:21:9 › F-03 staff pages deny learners › student is redirected away from /ar/moderator/students
+  7) [chromium] › e2e/security/staff-pages.spec.ts:21:9 › F-03 staff pages deny learners › student is redirected away from /ar/moderator/students 
+    TimeoutError: page.waitForURL: Timeout 15000ms exceeded.
+    =========================== logs ===========================
+    waiting for navigation until "load"
+      navigated to "http://localhost:3001/ar/moderator/students"
+    ============================================================
+      22 |       await loginAs(page, "student");
+      23 |       const response = await page.goto(path);
+    > 24 |       await page.waitForURL((url) => url.pathname.includes("/student/"), {
+         |                  ^
+      25 |         timeout: 15000,
+      26 |       });
+      27 |       expect(response?.status()).toBeLessThan(500);
+        at <scratch>
+    Error Context: test-results/security-staff-pages-F-03--5c2e9--from-ar-moderator-students-chromium/error-context.md
+[8/11] [chromium] › e2e/security/staff-pages.spec.ts:21:9 › F-03 staff pages deny learners › student is redirected away from /ar/support/dashboard
+  8) [chromium] › e2e/security/staff-pages.spec.ts:21:9 › F-03 staff pages deny learners › student is redirected away from /ar/support/dashboard 
+    TimeoutError: page.waitForURL: Timeout 15000ms exceeded.
+    =========================== logs ===========================
+    waiting for navigation until "load"
+      navigated to "http://localhost:3001/ar/support/dashboard"
+    ============================================================
+      22 |       await loginAs(page, "student");
+      23 |       const response = await page.goto(path);
+    > 24 |       await page.waitForURL((url) => url.pathname.includes("/student/"), {
+         |                  ^
+      25 |         timeout: 15000,
+      26 |       });
+      27 |       expect(response?.status()).toBeLessThan(500);
+        at <scratch>
+    Error Context: test-results/security-staff-pages-F-03--57a53-y-from-ar-support-dashboard-chromium/error-context.md
+[9/11] [chromium] › e2e/security/staff-pages.spec.ts:45:7 › F-03 moderator object-level isolation › moderator cannot open attendance of a student outside their groups
+  9) [chromium] › e2e/security/staff-pages.spec.ts:45:7 › F-03 moderator object-level isolation › moderator cannot open attendance of a student outside their groups 
+    Error: expect(locator).toHaveCount(expected) failed
+    Locator:  getByText('Youssef')
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+    Call log:
+      - Expect "toHaveCount" with timeout 5000ms
+      - waiting for getByText('Youssef')
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+      52 |     await page.goto(`/ar/moderator/attendance/${victim.id}`);
+      53 |     await page.waitForLoadState("networkidle");
+    > 54 |     await expect(page.getByText(victim.name)).toHaveCount(0);
+         |                                               ^
+      55 |   });
+      56 |
+      57 |   test("moderator cannot open memorization of a student outside their groups", async ({ page, db }) => {
+        at <scratch>
+    Error Context: test-results/security-staff-pages-F-03--62b34-tudent-outside-their-groups-chromium/error-context.md
+[10/11] [chromium] › e2e/security/staff-pages.spec.ts:57:7 › F-03 moderator object-level isolation › moderator cannot open memorization of a student outside their groups
+[WebServer] [browser] Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozilla.org/en-US/docs/Web/HTML/Element/template). 
+[11/11] [chromium] › e2e/security/staff-pages.spec.ts:66:7 › F-03 moderator object-level isolation › moderator can open attendance of their own student
+  9 failed
+    [chromium] › e2e/security/staff-pages.spec.ts:21:9 › F-03 staff pages deny learners › student is redirected away from /ar/admin/users 
+    [chromium] › e2e/security/staff-pages.spec.ts:21:9 › F-03 staff pages deny learners › student is redirected away from /ar/admin/enrollment 
+    [chromium] › e2e/security/staff-pages.spec.ts:21:9 › F-03 staff pages deny learners › student is redirected away from /ar/admin/audit-logs 
+    [chromium] › e2e/security/staff-pages.spec.ts:21:9 › F-03 staff pages deny learners › student is redirected away from /ar/admin/settings 
+    [chromium] › e2e/security/staff-pages.spec.ts:21:9 › F-03 staff pages deny learners › student is redirected away from /ar/admin/feature-flags 
+    [chromium] › e2e/security/staff-pages.spec.ts:21:9 › F-03 staff pages deny learners › student is redirected away from /ar/admin/dashboard 
+    [chromium] › e2e/security/staff-pages.spec.ts:21:9 › F-03 staff pages deny learners › student is redirected away from /ar/moderator/students 
+    [chromium] › e2e/security/staff-pages.spec.ts:21:9 › F-03 staff pages deny learners › student is redirected away from /ar/support/dashboard 
+    [chromium] › e2e/security/staff-pages.spec.ts:45:7 › F-03 moderator object-level isolation › moderator cannot open attendance of a student outside their groups 
+  2 passed (2.7m)

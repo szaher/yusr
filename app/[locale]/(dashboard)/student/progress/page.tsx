@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { isFeatureEnabled } from "@/server/services/feature-flag";
 import { notFound } from "next/navigation";
 import { db } from "@/server/db/client";
@@ -34,7 +34,7 @@ export default async function StudentProgressPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const session = await requireApprovedUser();
+  const session = await requireRole(["student"]);
 
   const enabled = await isFeatureEnabled("progress_tracking");
   if (!enabled) notFound();

@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { getNotificationPreferences } from "@/server/services/notification";
 import { NOTIFICATION_TYPES, NOTIFICATION_TYPE_LABELS } from "@/lib/constants/notification-types";
 import { updatePreferenceAction } from "@/server/actions/notification-preferences";
@@ -21,7 +21,7 @@ export default async function NotificationPreferencesPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const session = await requireApprovedUser();
+  const session = await requireRole(["student"]);
 
   const t = await getTranslations("notifications");
   const prefs = await getNotificationPreferences(session.user.id);

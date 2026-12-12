@@ -1,4 +1,4 @@
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getSessionDetail } from "@/server/services/session";
 import { db } from "@/server/db/client";
@@ -40,7 +40,7 @@ export default async function StudentSessionDetailPage({
   const { locale, id } = await params;
   setRequestLocale(locale);
 
-  const authSession = await requireApprovedUser();
+  const authSession = await requireRole(["student"]);
   const t = await getTranslations("sessions");
 
   const sessionDetail = await getSessionDetail(id);

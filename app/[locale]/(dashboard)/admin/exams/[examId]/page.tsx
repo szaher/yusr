@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { requirePermission } from "@/server/permissions";
 import { PERMISSIONS } from "@/lib/constants/permissions";
 import { getTemplate } from "@/server/services/exam";
@@ -47,7 +47,7 @@ export default async function AdminExamDetailPage({
 }) {
   const { locale, examId } = await params;
   setRequestLocale(locale);
-  await requireApprovedUser();
+  await requireRole(["admin"]);
   await requirePermission(PERMISSIONS.EXAMS_CREATE);
 
   const enabled = await isFeatureEnabled("exams");

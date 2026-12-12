@@ -1,4 +1,4 @@
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getAdminSessions } from "@/server/services/session";
 import { Card, CardContent } from "@/components/ui/card";
@@ -35,7 +35,7 @@ export default async function AdminSessionsPage({
   const { search, status } = await searchParamsPromise;
   setRequestLocale(locale);
 
-  await requireApprovedUser();
+  await requireRole(["admin"]);
   const t = await getTranslations("sessions");
   const tCommon = await getTranslations("common");
 

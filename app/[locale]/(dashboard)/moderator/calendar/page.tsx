@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { getModeratorCalendarEvents } from "@/server/services/calendar";
 import { CalendarView } from "@/components/shared/calendar-view";
 
@@ -13,7 +13,7 @@ export default async function ModeratorCalendarPage({
   const { locale } = await params;
   const { year: yearStr, month: monthStr, day: dayStr } = await searchParamsPromise;
   setRequestLocale(locale);
-  const session = await requireApprovedUser();
+  const session = await requireRole(["moderator", "admin"]);
 
   const t = await getTranslations("calendar");
   const now = new Date();

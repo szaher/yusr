@@ -172,4 +172,16 @@ export const test = base.extend<TestFixtures>({
   },
 });
 
+/** Logs in through the UI with existing (seeded, synthetic) credentials. */
+export async function loginWith(page: Page, email: string, password: string) {
+  await page.goto("/ar/login");
+  await page.locator("#email").fill(email);
+  await page.locator("#password").fill(password);
+  await page.getByRole("button", { name: /تسجيل الدخول/ }).click();
+  await page.waitForURL((url) => !url.pathname.includes("/login"), {
+    timeout: 15000,
+  });
+  return page;
+}
+
 export { expect } from "@playwright/test";

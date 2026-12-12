@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { getNotifications } from "@/server/services/notification";
 import { markNotificationReadAction, markAllNotificationsReadAction } from "@/server/actions/notification";
 import {
@@ -21,7 +21,7 @@ export default async function SupportNotificationsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const session = await requireApprovedUser();
+  const session = await requireRole(["support", "admin"]);
 
   const t = await getTranslations("notifications");
   const notifications = await getNotifications(session.user.id);

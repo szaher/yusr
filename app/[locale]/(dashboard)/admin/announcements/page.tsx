@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { requirePermission } from "@/server/permissions";
 import { PERMISSIONS } from "@/lib/constants/permissions";
 import { listAnnouncements } from "@/server/services/announcement";
@@ -42,7 +42,7 @@ export default async function AdminAnnouncementsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  await requireApprovedUser();
+  await requireRole(["admin"]);
   await requirePermission(PERMISSIONS.ANNOUNCEMENTS_CREATE);
 
   const enabled = await isFeatureEnabled("announcements");

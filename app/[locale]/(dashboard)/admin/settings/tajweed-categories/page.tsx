@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { listTajweedCategories } from "@/server/services/tajweed-category";
 import {
   createTajweedCategoryAction,
@@ -38,7 +38,7 @@ export default async function TajweedCategoriesPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  await requireApprovedUser();
+  await requireRole(["admin"]);
 
   const t = await getTranslations("memorization.tajweed");
   const categories = await listTajweedCategories(true);

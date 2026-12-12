@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { getAllLeaveRequests } from "@/server/services/leave-request";
 import { reviewLeaveRequestAction } from "@/server/actions/leave-request";
 
@@ -29,7 +29,7 @@ export default async function AdminLeaveRequestsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  await requireApprovedUser();
+  await requireRole(["admin"]);
 
   const t = await getTranslations("leaveRequests");
   const { items: requests } = await getAllLeaveRequests();

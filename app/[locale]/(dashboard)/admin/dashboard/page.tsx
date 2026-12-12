@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import {
   Card,
@@ -28,7 +28,7 @@ export default async function AdminDashboardPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const session = await requireApprovedUser();
+  const session = await requireRole(["admin"]);
 
   const t = await getTranslations("admin.dashboard");
   const analyticsEnabled = await isFeatureEnabled("analytics");

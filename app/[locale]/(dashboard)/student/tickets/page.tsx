@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { getStudentTickets } from "@/server/services/support-ticket";
 import { isFeatureEnabled } from "@/server/services/feature-flag";
 import { createTicketAction } from "@/server/actions/support-ticket";
@@ -37,7 +37,7 @@ export default async function StudentTicketsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const session = await requireApprovedUser();
+  const session = await requireRole(["student"]);
 
   const enabled = await isFeatureEnabled("support_tickets");
   if (!enabled) notFound();

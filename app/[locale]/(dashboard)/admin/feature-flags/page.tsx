@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { getAllFeatureFlags } from "@/server/services/feature-flag";
 import { toggleFeatureFlagAction } from "@/server/actions/admin";
 
@@ -23,7 +23,7 @@ export default async function AdminFeatureFlagsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  await requireApprovedUser();
+  await requireRole(["admin"]);
 
   const t = await getTranslations("admin.featureFlags");
   const tCommon = await getTranslations("common");

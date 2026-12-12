@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import { getStudentCalendarEvents } from "@/server/services/calendar";
 import { CalendarView } from "@/components/shared/calendar-view";
@@ -14,7 +14,7 @@ export default async function StudentCalendarPage({
   const { locale } = await params;
   const { year: yearStr, month: monthStr, day: dayStr } = await searchParamsPromise;
   setRequestLocale(locale);
-  const session = await requireApprovedUser();
+  const session = await requireRole(["student"]);
 
   const t = await getTranslations("calendar");
   const now = new Date();

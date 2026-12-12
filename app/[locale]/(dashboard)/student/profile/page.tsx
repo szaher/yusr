@@ -1,8 +1,7 @@
 import { db } from "@/server/db/client";
-import { auth } from "@/server/auth/config";
+import { requireRole } from "@/server/auth/session";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { redirect } from "next/navigation";
 import { StudentProfileForm } from "./profile-form";
 import { PasswordForm } from "./password-form";
 
@@ -14,8 +13,7 @@ export default async function StudentProfilePage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const session = await auth();
-  if (!session?.user) redirect(`/${locale}/login`);
+  const session = await requireRole(["student"], { requireActive: false });
 
   const t = await getTranslations("student.profile");
 

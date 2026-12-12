@@ -1,5 +1,5 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { requireApprovedUser } from "@/server/auth/session";
+import { requireRole } from "@/server/auth/session";
 import { getAllUsers } from "@/server/services/user";
 import { createModeratorAction, updateAccountStatusAction, promoteToModeratorAction } from "@/server/actions/user";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -38,7 +38,7 @@ export default async function AdminUsersPage({
   const { locale } = await params;
   const { search, role, status } = await searchParamsPromise;
   setRequestLocale(locale);
-  await requireApprovedUser();
+  await requireRole(["admin"]);
 
   const t = await getTranslations("admin.users");
   const tCommon = await getTranslations("common");
