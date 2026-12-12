@@ -444,7 +444,14 @@
       "groupName": "اسم المجموعة",
       "assignModerator": "تعيين مشرف",
       "assignStudent": "إضافة طالب",
-      "noModerator": "-- بدون مشرف --"
+      "noModerator": "-- بدون مشرف --",
+      "edit": "تعديل",
+      "editLevel": "تعديل المستوى",
+      "editClass": "تعديل الفصل",
+      "editGroup": "تعديل المجموعة",
+      "save": "حفظ",
+      "delete": "حذف",
+      "deleteConfirm": "هل أنت متأكد من حذف هذا العنصر؟ لا يمكن التراجع عن ذلك."
     },
     "featureFlags": {
       "title": "إعدادات الميزات",

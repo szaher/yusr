@@ -444,7 +444,14 @@
       "groupName": "Group Name",
       "assignModerator": "Assign Moderator",
       "assignStudent": "Add Student",
-      "noModerator": "-- No moderator --"
+      "noModerator": "-- No moderator --",
+      "edit": "Edit",
+      "editLevel": "Edit Level",
+      "editClass": "Edit Class",
+      "editGroup": "Edit Group",
+      "save": "Save",
+      "delete": "Delete",
+      "deleteConfirm": "Are you sure you want to delete this item? This cannot be undone."
     },
     "featureFlags": {
       "title": "Feature Flags",
